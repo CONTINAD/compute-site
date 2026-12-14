@@ -143,6 +143,8 @@ const server = http.createServer((req, res) => {
       res.writeHead(301, { Location: `https://${host}${req.url}` }); return res.end();
     }
     if (p === '/health') return send(req, res, 200, 'text/plain', Buffer.from('ok'));
+    if (p === '/robots.txt') { const o = originOf(req); return send(req, res, 200, 'text/plain; charset=utf-8', Buffer.from('User-agent: *\nAllow: /\nDisallow: /api/\n' + (o ? `Sitemap: ${o}/sitemap.xml\n` : '')), 'public, max-age=3600'); }
+    if (p === '/sitemap.xml') { const o = originOf(req); return send(req, res, 200, 'application/xml; charset=utf-8', Buffer.from(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${o}/</loc></url></urlset>\n`), 'public, max-age=3600'); }
     if (p === '/api/live') {
       const ca = readConfig().ca;
       if (!ca) return send(req, res, 404, 'application/json', Buffer.from('{"ok":false,"reason":"no CA yet"}'));

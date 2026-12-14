@@ -31,6 +31,10 @@ const LIVE = !!CA;   // once the CA is set, the page switches from simulated num
 if (LIVE) {
   $$('[data-preview]').forEach(e => e.remove());
   const fn = $('[data-foot-note]'); if (fn) fn.textContent = 'Credits depend on volume and can go to zero. Not financial advice.';
+  const rt = $('[data-rules-tag]'); if (rt) rt.textContent = 'the rules';
+  const mn = $('[data-models-note]'); if (mn) mn.remove();
+  const pn = $('[data-pool-note]'); if (pn) pn.textContent = 'Live trading data is loading.';
+  const bn = $('[data-bag-note]'); if (bn) bn.textContent = 'volume × creator fee × 30 days × your share. An estimate, not a promise.';
 }
 (() => {
   const box = $('[data-socials]'); if (!box) return;
@@ -40,6 +44,7 @@ if (LIVE) {
   if (app && au) { app.href = au; app.hidden = false; }
   const fw = typeof CFG.feeWallet === 'string' && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(CFG.feeWallet) ? CFG.feeWallet : '';
   const fp = $('[data-fee-wallet]');
+  if (fp && !fw && LIVE) fp.textContent = 'Yes. The creator fee goes to the coin\'s creator wallet, which anyone can look up from its pump.fun page.';
   if (fp && fw) {
     fp.textContent = 'Yes. The fee wallet is ';
     const a = document.createElement('a'); a.href = 'https://solscan.io/account/' + fw; a.target = '_blank'; a.rel = 'noopener';
