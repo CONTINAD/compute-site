@@ -25,6 +25,24 @@ const say = m => { toast.textContent = m; toast.classList.add('on'); clearTimeou
 const CFG = window.SITE_CONFIG || {};
 const CA = typeof CFG.ca === 'string' && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(CFG.ca) ? CFG.ca : '';
 const BUY = typeof CFG.buyUrl === 'string' && /^https:\/\//.test(CFG.buyUrl) ? CFG.buyUrl : '';
+const okUrl = u => typeof u === 'string' && /^https:\/\/[^\s"'<>]+$/.test(u) ? u : '';
+const LIVE = !!CA;   // once the CA is set, the page switches from simulated numbers to live ones
+// live mode: drop the preview labels; socials and the app button show whenever they're set
+if (LIVE) {
+  $$('[data-preview]').forEach(e => e.remove());
+  const fn = $('[data-foot-note]'); if (fn) fn.textContent = 'Credits depend on volume and can go to zero. Not financial advice.';
+}
+(() => {
+  const box = $('[data-socials]'); if (!box) return;
+  [['X', okUrl(CFG.xUrl)], ['Telegram', okUrl(CFG.telegramUrl)], ['Discord', okUrl(CFG.discordUrl)], ['Chart', okUrl(CFG.chartUrl)]]
+    .filter(([, u]) => u).forEach(([n, u]) => { const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = n; box.appendChild(a); });
+  const app = $('[data-app]'), au = okUrl(CFG.appUrl);
+  if (app && au) { app.href = au; app.hidden = false; }
+})();
+// live market numbers from the server (DexScreener, cached there); null until the CA is set
+let liveP = null;
+const getLive = () => LIVE ? fetch('/api/live', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(null);
+if (LIVE) liveP = getLive();
 const short = a => a.slice(0, 4) + '…' + a.slice(-4);
 async function copyText(t) {
   try { await navigator.clipboard.writeText(t); return true; } catch (e) { /* fall back below */ }
@@ -201,11 +219,19 @@ function bag() {
   bagIn.value = BAG0; volIn.value = VOL0;
   [bagIn, volIn].forEach(i => i.addEventListener('input', () => paint()));
   paint(true);
+  if (liveP) liveP.then(L => {
+    const note = $('[data-bag-note]');
+    if (!L || !(L.vol24 > 0)) { if (note) note.textContent = 'volume × 0.30% creator fee × 30 days × your share. Live volume shows here once trading data comes in.'; return; }
+    const v = Math.min(20000000, Math.max(20000, L.vol24));
+    volIn.value = Math.round(1000 * Math.log(v / 20000) / Math.log(1000)); paint(true);
+    if (note) note.textContent = 'Starts at the real last-24h volume. volume × 0.30% creator fee × 30 days × your share. An estimate, not a promise.';
+  });
   ScrollTrigger.create({ trigger: '.calc', start: 'top 75%', once: true, onEnter: () => { shown.m = 0; paint(); } });
 }
 
 // POOL: simulated trades at the default $500K/day, fees land in today's pool
 function pool() {
+  if (LIVE) return poolLive();
   const tape = $('[data-tape]'), feesEl = $('[data-fees]'), credEl = $('[data-credits]');
   const VOL = logmap(VOL0, 20000, 20000000), d = new Date();
   const dayFrac = (d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds()) / 86400;
@@ -226,6 +252,30 @@ function pool() {
   let on = false, t;
   const loop = () => { if (!on) return; add(true); t = setTimeout(loop, 900 + Math.random() * 1500); };
   ScrollTrigger.create({ trigger: '.pool', start: 'top bottom', end: 'bottom top', onToggle: st => { on = st.isActive; clearTimeout(t); if (on) loop(); } });
+}
+
+// POOL, live: real trade counts and volume, refreshed every 20 seconds. No made-up trades.
+function poolLive() {
+  const tape = $('[data-tape]'), feesEl = $('[data-fees]'), credEl = $('[data-credits]');
+  const tag = $('[data-pool-tag]'), note = $('[data-pool-note]');
+  if (tag) tag.textContent = 'est. creator fees, last 24h';
+  const money = n => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const k = n => n >= 1e6 ? '$' + (n / 1e6).toFixed(2) + 'M' : n >= 1e3 ? '$' + (n / 1e3).toFixed(1) + 'K' : '$' + Math.round(n);
+  const draw = L => {
+    if (!L) { if (note) note.textContent = 'Live trading data is loading. It can take a few minutes after launch to show up.'; return; }
+    tape.innerHTML = '';
+    for (const [w, label] of [['m5', 'last 5 min'], ['h1', 'last hour'], ['h6', 'last 6 hours'], ['h24', 'last 24 hours']]) {
+      const x = L.windows[w] || { buys: 0, sells: 0, vol: 0 };
+      const li = document.createElement('li');
+      li.innerHTML = `<span class="side buy">${fmt(x.buys)} BUYS</span><span class="amt">${fmt(x.sells)} sells · ${label}</span><span class="fee">${k(x.vol)}</span>`;
+      tape.appendChild(li);
+    }
+    const fees = (L.vol24 || 0) * FEE;
+    feesEl.textContent = money(fees); credEl.textContent = fmt(fees / CREDIT);
+    if (note) note.textContent = 'Live from DexScreener, refreshed every 20 seconds. Fees estimated at 0.30% of volume.';
+  };
+  (liveP || getLive()).then(draw);
+  setInterval(() => { if (!document.hidden) getLive().then(L => L && draw(L)); }, 20000);
 }
 
 // snapshot countdown to the next full hour

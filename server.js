@@ -31,7 +31,7 @@ const placeholder = v => !v || /^(todo|tbd|change[_ ]?me|fill[_ ]?me|none|null|-
 
 function readConfig() {
   const ca = clean(process.env.COIN_CA);
-  const cfg = { ca: '', buyUrl: '', xUrl: '', telegramUrl: '', chartUrl: '' };
+  const cfg = { ca: '', buyUrl: '', xUrl: '', telegramUrl: '', discordUrl: '', chartUrl: '', appUrl: '' };
   if (!placeholder(ca) && isSolanaCA(ca)) cfg.ca = ca;
   const buy = clean(process.env.BUY_URL);
   cfg.buyUrl = isUrl(buy) ? buy : (cfg.ca ? `https://pump.fun/coin/${cfg.ca}` : '');
@@ -39,10 +39,12 @@ function readConfig() {
   cfg.chartUrl = isUrl(chart) ? chart : (cfg.ca ? `https://dexscreener.com/solana/${cfg.ca}` : '');
   const x = clean(process.env.X_URL); if (isUrl(x)) cfg.xUrl = x;
   const tg = clean(process.env.TELEGRAM_URL); if (isUrl(tg)) cfg.telegramUrl = tg;
+  const dc = clean(process.env.DISCORD_URL); if (isUrl(dc)) cfg.discordUrl = dc;
+  const app = clean(process.env.APP_URL); if (isUrl(app)) cfg.appUrl = app;
   return cfg;
 }
 const cfg0 = readConfig();
-console.log('[config]', JSON.stringify({ ca: cfg0.ca ? 'set' : 'missing (shows "drops at launch")', buyUrl: cfg0.buyUrl ? 'set' : 'missing', xUrl: cfg0.xUrl ? 'set' : 'missing', telegramUrl: cfg0.telegramUrl ? 'set' : 'missing' }));
+console.log('[config]', JSON.stringify({ ca: cfg0.ca ? 'set' : 'missing (shows "drops at launch")', buyUrl: cfg0.buyUrl ? 'set' : 'missing', xUrl: cfg0.xUrl ? 'set' : 'missing', telegramUrl: cfg0.telegramUrl ? 'set' : 'missing', discordUrl: cfg0.discordUrl ? 'set' : 'missing', appUrl: cfg0.appUrl ? 'set' : 'missing' }));
 if (clean(process.env.COIN_CA) && !cfg0.ca) console.warn('[config] COIN_CA is set but is not a valid Solana address, so it is ignored');
 
 // ---- helpers ---------------------------------------------------------------
@@ -72,6 +74,33 @@ function originOf(req) {
   return /^[a-z0-9.-]+(:\d+)?$/i.test(host) ? `https://${host}` : '';
 }
 
+// ---- live market numbers -----------------------------------------------------
+// One upstream call per 20 seconds no matter how many visitors, so a launch rush
+// can't get the site rate-limited by DexScreener. Stale data is served if it fails.
+let live = { at: 0, body: null, p: null };
+async function fetchLive(ca) {
+  const ac = new AbortController(); const t = setTimeout(() => ac.abort(), 8000);
+  try {
+    const r = await fetch(`${(process.env.DEX_API_URL || 'https://api.dexscreener.com').replace(/\/$/, '')}/tokens/v1/solana/${ca}`, { signal: ac.signal, headers: { accept: 'application/json', 'user-agent': 'compute-site' } });
+    if (!r.ok) throw new Error('dex ' + r.status);
+    const pairs = (await r.json()) || [];
+    const w = { m5: { buys: 0, sells: 0, vol: 0 }, h1: { buys: 0, sells: 0, vol: 0 }, h6: { buys: 0, sells: 0, vol: 0 }, h24: { buys: 0, sells: 0, vol: 0 } };
+    let top = null;
+    for (const p of Array.isArray(pairs) ? pairs : []) {
+      if (!p || p.baseToken?.address !== ca) continue;
+      for (const k of Object.keys(w)) { w[k].buys += p.txns?.[k]?.buys || 0; w[k].sells += p.txns?.[k]?.sells || 0; w[k].vol += p.volume?.[k] || 0; }
+      if (!top || (p.liquidity?.usd || 0) > (top.liquidity?.usd || 0)) top = p;
+    }
+    return JSON.stringify({ ok: !!top, vol24: w.h24.vol, windows: w, priceUsd: Number(top?.priceUsd) || 0, marketCap: top?.marketCap || top?.fdv || 0, at: Date.now() });
+  } finally { clearTimeout(t); }
+}
+function getLive(ca) {
+  if (live.body && Date.now() - live.at < 20000) return Promise.resolve(live.body);
+  if (!live.p) live.p = fetchLive(ca).then(b => { live = { at: Date.now(), body: b, p: null }; return b; })
+    .catch(e => { console.warn('[live]', e.message); live.p = null; live.at = Date.now() - 10000; return live.body; });
+  return live.p;
+}
+
 // ---- server ----------------------------------------------------------------
 const server = http.createServer((req, res) => {
   try {
@@ -80,6 +109,12 @@ const server = http.createServer((req, res) => {
     let p = decodeURIComponent(url.pathname);
 
     if (p === '/health') return send(req, res, 200, 'text/plain', Buffer.from('ok'));
+    if (p === '/api/live') {
+      const ca = readConfig().ca;
+      if (!ca) return send(req, res, 404, 'application/json', Buffer.from('{"ok":false,"reason":"no CA yet"}'));
+      return getLive(ca).then(b => b ? send(req, res, 200, 'application/json', Buffer.from(b), 'public, max-age=10')
+        : send(req, res, 503, 'application/json', Buffer.from('{"ok":false}')));
+    }
     if (p === '/config.js') {
       const body = `window.SITE_CONFIG=${JSON.stringify(readConfig())};`;
       return send(req, res, 200, 'text/javascript; charset=utf-8', Buffer.from(body), 'no-store');

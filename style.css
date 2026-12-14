@@ -304,3 +304,10 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
   .pill-ink{height:40px;padding:0 16px;font-size:14px}
 }
 @media (prefers-reduced-motion:reduce){.float,.sleep-chip,.caret{animation:none}}
+/* launch: socials + app button */
+.socials{display:inline-flex;gap:14px;flex-wrap:wrap}
+.socials a{color:inherit;font-family:var(--mono);font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.socials a:hover{color:var(--core)}
+.socials:empty{display:none}
+.app-open{margin-top:18px;display:inline-flex;align-items:center}
+.app-open[hidden]{display:none}

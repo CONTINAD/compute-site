@@ -11,6 +11,12 @@
 <meta name="twitter:image" content="https://continad.github.io/compute-site/assets/og.jpg">
 <meta property="og:url" content="https://continad.github.io/compute-site/">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Compute: the chart pays for your AI">
+<meta name="twitter:description" content="Trades pay a fee. The fee buys AI. Holders use it free.">
+<meta property="og:type" content="website">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="apple-touch-icon" href="assets/chip/icon.png">
 <meta name="theme-color" content="#5BB6F5">
 <link rel="icon" href="assets/chip/icon.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,7 +32,7 @@
   <a class="brand" href="#top" aria-label="Compute home"><img src="assets/chip/icon.png" alt="" width="28" height="28"><span>compute</span></a>
   <nav class="links" aria-label="Sections"><a href="#how">how it works</a><a href="#app">the app</a><a href="#bag">your bag</a><a href="#faq">faq</a></nav>
   <div class="nav-r">
-    <span class="preview" title="No coin is live yet. Every number on this page is simulated.">preview</span>
+    <span class="preview" data-preview title="No coin is live yet. Every number on this page is simulated.">preview</span>
     <a class="pill pill-ink" href="#" data-buy data-magnetic><span class="mg-in">buy $COMPUTE</span></a>
   </div>
 </header>
@@ -97,7 +103,7 @@
     <div class="arrow" aria-hidden="true"></div>
     <div class="fcard pool-card">
       <img src="assets/chip/coins2.webp" alt="" loading="lazy">
-      <p class="tag">fees in the pool today</p>
+      <p class="tag" data-pool-tag>fees in the pool today</p>
       <b class="pool-n" data-fees>$0</b>
       <span class="pool-c"><b data-credits>0</b> credits · 1 credit = $0.01 of AI</span>
     </div>
@@ -109,7 +115,7 @@
       <span>Shared across every holder by bag size. Pools, the curve and the dev wallet don't count.</span>
     </div>
   </div>
-  <p class="fine center">Simulated at $500K a day of volume. Live numbers replace this at launch.</p>
+  <p class="fine center" data-pool-note>Simulated at $500K a day of volume. Live numbers replace this at launch.</p>
 </section>
 
 <!-- APP: the real product in a phone -->
@@ -122,6 +128,7 @@
       <li><b>chat</b><span>$0.01 a message elsewhere</span><em>$0</em></li>
     </ul>
     <p class="fine">You sign a message to prove the wallet is yours. No transaction, no approval, no account.</p>
+    <a class="pill pill-ink app-open" href="#" data-app hidden><span class="mg-in">open the app</span></a>
   </div>
   <div class="phone-wrap">
     <div class="phone">
@@ -165,7 +172,7 @@
       <div><b data-n-vid>6.2</b><span>minutes of video</span></div>
       <div><b data-n-chat>11,218</b><span>chat messages</span></div>
     </div>
-    <p class="fine center">volume × 0.30% creator fee × 30 days × your share. Simulated: the coin isn't live yet.</p>
+    <p class="fine center" data-bag-note>volume × 0.30% creator fee × 30 days × your share. Simulated: the coin isn't live yet.</p>
   </div>
 </section>
 
@@ -221,7 +228,8 @@
   </div>
   <div class="foot-row">
     <span>next snapshot in <b data-snap>--:--</b></span>
-    <span>Preview site. Every number is simulated. Credits depend on volume and can go to zero. Not financial advice.</span>
+    <span data-foot-note>Preview site. Every number is simulated. Credits depend on volume and can go to zero. Not financial advice.</span>
+    <span class="socials" data-socials></span>
   </div>
   <p class="foot-word" aria-hidden="true">compute</p>
 </footer>
