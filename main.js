@@ -6,7 +6,7 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const { gsap, ScrollTrigger } = window;
 gsap.registerPlugin(ScrollTrigger);
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const FEE = 0.003, PRICE = { img: 0.04, vid: 0.30, chat: 0.01 };
+const FEE = 0.003, PRICE = { img: 0.04, vid: 0.30, chat: 0.01 }, CREDIT = 0.01;   // 1 credit = $0.01 of AI
 const fmt = n => Math.round(n).toLocaleString('en-US');
 const logmap = (v, a, b) => a * Math.pow(b / a, v / 1000);
 const BAG0 = 518, VOL0 = 466;   // default sliders: 0.25% of supply, $500K a day
@@ -85,7 +85,7 @@ function phone() {
   const credEl = $('[data-cred]'), bar = $('[data-credbar]');
   const imgs = JOBS.map(j => { const i = new Image(); i.src = j.src; return i; });
   const small = document.createElement('canvas'), sctx = small.getContext('2d');
-  let credits = Math.round(monthFor(BAG0, VOL0) / PRICE.img), k = 0, running = false, last = null;
+  let credits = Math.round(monthFor(BAG0, VOL0) / CREDIT), k = 0, running = false;
   credEl.textContent = fmt(credits);
   const size = () => { const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio); cv.width = r.width * d; cv.height = r.height * d; };
   size(); addEventListener('resize', size);
@@ -112,7 +112,7 @@ function phone() {
       const o = { t: 0 };
       gsap.to(o, { t: 1, duration: 2.4, ease: 'power1.inOut', onUpdate: () => { draw(img, o.t); step.textContent = `step ${Math.round(o.t * 30)}/30`; }, onComplete: () => {
         step.textContent = 'done · paid by fees';
-        credits -= 1; credEl.textContent = fmt(credits); bar.style.width = (credits / 3600 * 100).toFixed(1) + '%';
+        credits -= PRICE.img / CREDIT; credEl.textContent = fmt(credits); bar.style.width = (credits / 14400 * 100).toFixed(1) + '%';
         k++; setTimeout(() => running && run(), 2200);
       } });
     });
@@ -147,20 +147,47 @@ function bag() {
   ScrollTrigger.create({ trigger: '.calc', start: 'top 75%', once: true, onEnter: () => { shown.m = 0; paint(); } });
 }
 
+// POOL: simulated trades at the default $500K/day, fees land in today's pool
+function pool() {
+  const tape = $('[data-tape]'), feesEl = $('[data-fees]'), credEl = $('[data-credits]');
+  const VOL = logmap(VOL0, 20000, 20000000), d = new Date();
+  const dayFrac = (d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds()) / 86400;
+  let fees = VOL * FEE * dayFrac;
+  const money = n => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const paint = () => { feesEl.textContent = money(fees); credEl.textContent = fmt(fees / CREDIT); };
+  const add = (animate) => {
+    const buy = Math.random() < .56, size = Math.exp(5.2 + (Math.random() + Math.random() + Math.random() - 1.5) * 1.4), fee = size * FEE;
+    const li = document.createElement('li');
+    li.innerHTML = `<span class="side ${buy ? 'buy' : 'sell'}">${buy ? 'BUY' : 'SELL'}</span><span class="amt">$${fmt(size)}</span><span class="fee">+$${fee.toFixed(2)}</span>`;
+    tape.prepend(li);
+    while (tape.children.length > 7) tape.lastElementChild.remove();
+    if (animate && !RM) gsap.from(li, { height: 0, opacity: 0, y: -14, duration: .5, ease: 'power3.out', clearProps: 'all' });
+    fees += fee; paint();
+    if (animate && !RM) gsap.fromTo(feesEl, { scale: 1.06, color: '#FF7A1A' }, { scale: 1, color: '#0B1B33', duration: .6, ease: 'power2.out' });
+  };
+  for (let i = 0; i < 7; i++) add(false);
+  let on = false, t;
+  const loop = () => { if (!on) return; add(true); t = setTimeout(loop, 900 + Math.random() * 1500); };
+  ScrollTrigger.create({ trigger: '.pool', start: 'top bottom', end: 'bottom top', onToggle: st => { on = st.isActive; clearTimeout(t); if (on) loop(); } });
+}
+
 // snapshot countdown to the next full hour
 function snap() {
-  const el = $('[data-snap]');
-  const t = () => { const d = new Date(), s = 3600 - d.getMinutes() * 60 - d.getSeconds(); el.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+  const els = $$('[data-snap], [data-snap2]');
+  const t = () => { const d = new Date(), s = 3600 - d.getMinutes() * 60 - d.getSeconds(); const v = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); els.forEach(el => el.textContent = v); };
   t(); setInterval(t, 1000);
 }
 
 // reveals: big lines rise, chips bounce in
 function reveals() {
   if (RM) return;
-  $$('.app .big, .bag .big, .sleep .big, .foot-line').forEach(el => gsap.from(el, { y: 70, opacity: 0, duration: 1, ease: 'power4.out', scrollTrigger: { trigger: el, start: 'top 85%' } }));
+  $$('.pool .big, .start .big, .faq .big, .app .big, .bag .big, .sleep .big, .foot-line').forEach(el => gsap.from(el, { y: 70, opacity: 0, duration: 1, ease: 'power4.out', scrollTrigger: { trigger: el, start: 'top 85%' } }));
   gsap.from('.phone', { y: 120, rotate: 6, opacity: 0, duration: 1.2, ease: 'power4.out', scrollTrigger: { trigger: '.phone', start: 'top 90%' } });
   gsap.from('.calc', { y: 90, scale: .94, opacity: 0, duration: 1.1, ease: 'power4.out', scrollTrigger: { trigger: '.calc', start: 'top 90%' } });
   gsap.from('.sleep-chip', { y: 80, scale: .8, opacity: 0, duration: 1.2, ease: 'elastic.out(1,.6)', scrollTrigger: { trigger: '.sleep', start: 'top 75%' } });
+  gsap.from('.fcard', { y: 70, opacity: 0, duration: .9, stagger: .12, ease: 'power3.out', scrollTrigger: { trigger: '.flow', start: 'top 85%' } });
+  gsap.from('.steps li', { y: 70, opacity: 0, duration: .9, stagger: .12, ease: 'power3.out', scrollTrigger: { trigger: '.steps', start: 'top 85%' } });
+  gsap.from('.steps .n', { scale: 0, duration: .9, stagger: .12, ease: 'elastic.out(1,.5)', scrollTrigger: { trigger: '.steps', start: 'top 85%' } });
   gsap.from('.rule', { y: 60, opacity: 0, duration: .8, stagger: .08, ease: 'power3.out', scrollTrigger: { trigger: '.rule-grid', start: 'top 85%' } });
   gsap.from('.foot-chip', { y: 160, scale: .5, rotate: -20, duration: 1.4, ease: 'elastic.out(1,.5)', scrollTrigger: { trigger: '.foot', start: 'top 70%' } });
   $$('.step-m').forEach(el => gsap.from(el.querySelector('img'), { scale: .6, rotate: -12, opacity: 0, duration: 1.1, ease: 'elastic.out(1,.55)', scrollTrigger: { trigger: el, start: 'top 80%' } }));
@@ -175,6 +202,6 @@ document.fonts.ready.then(() => {
   magnetic('[data-magnetic]');
   heroIn();
   if (matchMedia('(min-width: 901px)').matches) how();
-  phone(); bag(); snap(); reveals();
+  pool(); phone(); bag(); snap(); reveals();
   ScrollTrigger.refresh();
 });

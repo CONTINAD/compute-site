@@ -18,13 +18,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/chip/hero1.webp">
 <link rel="stylesheet" href="vendor/lenis.css">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 
 <header class="nav">
   <a class="brand" href="#top" aria-label="Compute home"><img src="assets/chip/icon.png" alt="" width="28" height="28"><span>compute</span></a>
-  <nav class="links" aria-label="Sections"><a href="#how">how it works</a><a href="#app">the app</a><a href="#bag">your bag</a><a href="#rules">rules</a></nav>
+  <nav class="links" aria-label="Sections"><a href="#how">how it works</a><a href="#app">the app</a><a href="#bag">your bag</a><a href="#faq">faq</a></nav>
   <div class="nav-r">
     <span class="preview" title="No coin is live yet. Every number on this page is simulated.">preview</span>
     <a class="pill pill-ink" href="#" data-buy data-magnetic><span class="mg-in">buy $COMPUTE</span></a>
@@ -41,7 +41,10 @@
     <span class="shadow" aria-hidden="true"></span>
   </div>
   <div class="hero-row">
-    <p class="line">the chart pays<br>for your AI.</p>
+    <div class="hero-txt">
+      <p class="line">the chart pays<br>for your AI.</p>
+      <p class="sub">$COMPUTE is a memecoin with one job: its trading fees buy AI credits, and holders spend them on images, video and chat for free.</p>
+    </div>
     <div class="cta">
       <a class="pill pill-white" href="#" data-buy data-magnetic><span class="mg-in">buy $COMPUTE</span></a>
       <button class="pill pill-ghost ca" data-ca type="button"><span class="ca-k">CA</span><span data-ca-v>drops at launch</span></button>
@@ -79,6 +82,35 @@
   </div>
 </section>
 
+<!-- POOL: show the money moving -->
+<section class="pool" id="pool">
+  <div class="pool-head">
+    <h2 class="big">watch the fees<br>pile up.</h2>
+    <p class="lead">Every trade drops a little into the pool. Every hour the pool is split by bag.</p>
+  </div>
+  <div class="flow">
+    <div class="fcard tape-card">
+      <p class="tag">trades <i class="live-dot" aria-hidden="true"></i></p>
+      <ul class="tape" data-tape aria-live="off"></ul>
+    </div>
+    <div class="arrow" aria-hidden="true"></div>
+    <div class="fcard pool-card">
+      <img src="assets/chip/coins2.webp" alt="" loading="lazy">
+      <p class="tag">fees in the pool today</p>
+      <b class="pool-n" data-fees>$0</b>
+      <span class="pool-c"><b data-credits>0</b> credits · 1 credit = $0.01 of AI</span>
+    </div>
+    <div class="arrow" aria-hidden="true"></div>
+    <div class="fcard split-card">
+      <img src="assets/chip/crowd2.webp" alt="" loading="lazy">
+      <p class="tag">next split in</p>
+      <b class="split-t" data-snap2>--:--</b>
+      <span>Shared across every holder by bag size. Pools, the curve and the dev wallet don't count.</span>
+    </div>
+  </div>
+  <p class="fine center">Simulated at $500K a day of volume. Live numbers replace this at launch.</p>
+</section>
+
 <!-- APP: the real product in a phone -->
 <section class="app" id="app">
   <div class="app-copy">
@@ -108,6 +140,12 @@
   </div>
 </section>
 
+<!-- MADE: what holders could make -->
+<section class="made" aria-label="Examples of what holders can make">
+  <p class="tag center">what holders can make · example prompts</p>
+  <div class="marq"><div class="marq-row"><figure class="tile"><img src="assets/img/out-sneaker.jpg" alt="an orange paper sneaker, studio shot" loading="lazy"><figcaption><span>an orange paper sneaker, studio shot</span><b>$0.00</b></figcaption></figure><figure class="tile"><img src="assets/img/out-cat.jpg" alt="my cat as a tudor king, oil painting" loading="lazy"><figcaption><span>my cat as a tudor king, oil painting</span><b>$0.00</b></figcaption></figure><figure class="tile"><img src="assets/img/out-pool.jpg" alt="astronaut floating in a pool, film photo" loading="lazy"><figcaption><span>astronaut floating in a pool, film photo</span><b>$0.00</b></figcaption></figure><figure class="tile"><img src="assets/img/out-fox.jpg" alt="a fox astronaut toy on the moon" loading="lazy"><figcaption><span>a fox astronaut toy on the moon</span><b>$0.00</b></figcaption></figure><figure class="tile"><img src="assets/img/out-hummingbird.jpg" alt="glass hummingbird at an orange orchid" loading="lazy"><figcaption><span>glass hummingbird at an orange orchid</span><b>$0.00</b></figcaption></figure><figure class="tile"><img src="assets/img/out-ramen.jpg" alt="tiny ramen shop diorama at night" loading="lazy"><figcaption><span>tiny ramen shop diorama at night</span><b>$0.00</b></figcaption></figure><figure class="tile"><img src="assets/img/out-portrait.jpg" alt="old fisherman, orange beanie, portrait" loading="lazy"><figcaption><span>old fisherman, orange beanie, portrait</span><b>$0.00</b></figcaption></figure><figure class="tile"><img src="assets/img/out-desert.jpg" alt="red car alone on a salt flat" loading="lazy"><figcaption><span>red car alone on a salt flat</span><b>$0.00</b></figcaption></figure><figure class="tile" aria-hidden="true"><img src="assets/img/out-sneaker.jpg" alt="an orange paper sneaker, studio shot" loading="lazy"><figcaption><span>an orange paper sneaker, studio shot</span><b>$0.00</b></figcaption></figure><figure class="tile" aria-hidden="true"><img src="assets/img/out-cat.jpg" alt="my cat as a tudor king, oil painting" loading="lazy"><figcaption><span>my cat as a tudor king, oil painting</span><b>$0.00</b></figcaption></figure><figure class="tile" aria-hidden="true"><img src="assets/img/out-pool.jpg" alt="astronaut floating in a pool, film photo" loading="lazy"><figcaption><span>astronaut floating in a pool, film photo</span><b>$0.00</b></figcaption></figure><figure class="tile" aria-hidden="true"><img src="assets/img/out-fox.jpg" alt="a fox astronaut toy on the moon" loading="lazy"><figcaption><span>a fox astronaut toy on the moon</span><b>$0.00</b></figcaption></figure><figure class="tile" aria-hidden="true"><img src="assets/img/out-hummingbird.jpg" alt="glass hummingbird at an orange orchid" loading="lazy"><figcaption><span>glass hummingbird at an orange orchid</span><b>$0.00</b></figcaption></figure><figure class="tile" aria-hidden="true"><img src="assets/img/out-ramen.jpg" alt="tiny ramen shop diorama at night" loading="lazy"><figcaption><span>tiny ramen shop diorama at night</span><b>$0.00</b></figcaption></figure><figure class="tile" aria-hidden="true"><img src="assets/img/out-portrait.jpg" alt="old fisherman, orange beanie, portrait" loading="lazy"><figcaption><span>old fisherman, orange beanie, portrait</span><b>$0.00</b></figcaption></figure><figure class="tile" aria-hidden="true"><img src="assets/img/out-desert.jpg" alt="red car alone on a salt flat" loading="lazy"><figcaption><span>red car alone on a salt flat</span><b>$0.00</b></figcaption></figure></div></div>
+</section>
+
 <!-- BAG: one slider, one number -->
 <section class="bag" id="bag">
   <h2 class="big center">what's your bag<br>worth in AI?</h2>
@@ -130,12 +168,33 @@
   </div>
 </section>
 
+<!-- START: three steps -->
+<section class="start" id="start">
+  <h2 class="big center">get in, in<br>three steps.</h2>
+  <ol class="steps">
+    <li><span class="n">1</span><b>buy and hold.</b><span>Any amount of $COMPUTE. A bigger bag gets a bigger share.</span></li>
+    <li><span class="n">2</span><b>sign in.</b><span>Open the app and sign with your wallet. A signature, never a transaction.</span></li>
+    <li><span class="n">3</span><b>make stuff.</b><span>Images, video and chat. Your credits refill every hour while people trade.</span></li>
+  </ol>
+</section>
+
 <!-- HONEST -->
 <section class="sleep">
   <img class="sleep-chip" src="assets/chip/sleep1.webp" alt="The chip asleep, its core dark" loading="lazy">
   <div>
     <h2 class="big">no volume,<br>no credits.</h2>
     <p class="lead">Credits come from fees and fees come from trading. If trading stops, the chip sleeps. There's no other money behind it and we won't pretend there is.</p>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq" id="faq">
+  <div class="faq-in">
+    <div class="faq-side">
+      <h2 class="big">questions<br>people ask.</h2>
+      <img src="assets/chip/hero2.webp" alt="" loading="lazy">
+    </div>
+    <div class="qs"><details class="q"><summary>what is $COMPUTE?<i aria-hidden="true"></i></summary><p>A memecoin with one job. Every trade pays a creator fee, the fee buys AI credits, and the people holding the coin use those credits for free.</p></details><details class="q"><summary>is it really free?<i aria-hidden="true"></i></summary><p>You pay nothing per image, video or message. The credits are paid for by trading fees. All you do is hold the coin.</p></details><details class="q"><summary>how much do I need to hold?<i aria-hidden="true"></i></summary><p>Any amount. Your share of the credits is your share of the supply. The calculator above shows what a bag gets at different volumes.</p></details><details class="q"><summary>what happens if I sell?<i aria-hidden="true"></i></summary><p>Your share stops at the next hourly snapshot. No lockups, no claims, no penalty.</p></details><details class="q"><summary>what if nobody trades?<i aria-hidden="true"></i></summary><p>Then no fees come in and no new credits get bought. Nothing else props it up. It only works while the chart is alive.</p></details><details class="q"><summary>which AI models?<i aria-hidden="true"></i></summary><p>Image, video and chat models bought at normal API prices. The exact list is posted at launch, so this page doesn't name models it can't promise yet.</p></details><details class="q"><summary>can I see where the fees go?<i aria-hidden="true"></i></summary><p>The fee wallet address drops with the contract, so anyone can follow the money on chain.</p></details><details class="q"><summary>do I have to connect my wallet?<i aria-hidden="true"></i></summary><p>You sign one message to prove the wallet is yours. No transaction, no token approval, no account.</p></details></div>
   </div>
 </section>
 
@@ -169,6 +228,6 @@
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
-<script type="module" src="main.js?v=10"></script>
+<script type="module" src="main.js?v=11"></script>
 </body>
 </html>
