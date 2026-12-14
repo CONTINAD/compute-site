@@ -155,5 +155,14 @@ $('[data-form]').addEventListener('submit', async e => {
 });
 $('[data-prompt]').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && kind === 'chat') { e.preventDefault(); $('[data-form]').requestSubmit(); } });
 
+// arriving from the landing page's make-it bar: open the right tab with the prompt filled in
+{
+  const q = new URLSearchParams(location.search), k = q.get('kind'), pr = (q.get('prompt') || '').slice(0, 400);
+  if (k && ['image', 'video', 'chat'].includes(k)) { const t = $(`[data-kind="${k}"]`); if (t) t.click(); }
+  if (pr) $('[data-prompt]').value = pr;
+  if (k || pr) window.history.replaceState(null, '', location.pathname);
+}
+
 refresh();
 })();
+

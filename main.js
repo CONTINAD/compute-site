@@ -1,6 +1,7 @@
 // COMPUTE v6 — one object, light world. Before launch the same layout shows empty states.
 import { smooth } from './fx/smooth.js';
 import { magnetic } from './fx/magnetic.js';
+import { loop } from './fx/loop.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const { gsap, ScrollTrigger } = window;
@@ -330,3 +331,25 @@ document.fonts.ready.then(() => {
   pool(); phone(); bag(); snap(); reveals();
   ScrollTrigger.refresh();
 });
+
+// the loop, drawn live under the hero
+const lc = $('[data-loop]'); if (lc) loop(lc, 'assets/chip/hero1.webp');
+// make-it bar: pick a kind, type, and land in the app with it filled in
+{
+  const f = $('[data-make]');
+  if (f) {
+    const PH = { image: 'A glass strawberry on hot pink', video: 'A paper boat drifting down a rainy street', chat: 'Write 5 tweet ideas for a launch' };
+    const PR = { image: '$0.04 elsewhere', video: '$0.30 a second elsewhere', chat: '$0.01 a message elsewhere' };
+    $$('[data-mk]', f).forEach(b => b.addEventListener('click', () => {
+      $$('[data-mk]', f).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); });
+      $('[data-mk-kind]', f).value = b.dataset.mk; $('[data-mk-in]', f).placeholder = PH[b.dataset.mk];
+      $('[data-mk-price] s', f).textContent = PR[b.dataset.mk];
+    }));
+    f.addEventListener('submit', e => {
+      e.preventDefault(); const inp = $('[data-mk-in]', f); const v = inp.value.trim() || inp.placeholder;
+      const sl = $('[data-signin-link]'); const base = (sl && sl.getAttribute('href')) || '/app';
+      const u = new URL(base, location.href); u.searchParams.set('kind', $('[data-mk-kind]', f).value); u.searchParams.set('prompt', v.slice(0, 400));
+      location.href = u.href;
+    });
+  }
+}

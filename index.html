@@ -24,7 +24,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/chip/hero1.webp">
 <link rel="stylesheet" href="vendor/lenis.css">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 
@@ -52,24 +52,49 @@
       <p class="line">The chart pays<br>for your AI.</p>
       <p class="sub">$COMPUTE is a memecoin with one job: its trading fees buy AI credits, and holders spend them on images, video and chat for free.</p>
     </div>
-    <div class="cta">
-      <a class="pill pill-white" href="#" data-buy data-magnetic><span class="mg-in">Buy $COMPUTE</span></a>
-      <a class="pill pill-ink pill-lg" href="/app" data-signin-link>Sign In</a>
-      <button class="pill pill-ghost ca" data-ca type="button"><span class="ca-k">CA</span><span data-ca-v>Drops at launch</span></button>
+    <div class="hero-side">
+      <form class="make" data-make action="/app" method="get" autocomplete="off">
+        <div class="make-tabs" role="tablist" aria-label="What to make">
+          <button type="button" role="tab" class="on" aria-selected="true" data-mk="image">Image</button>
+          <button type="button" role="tab" aria-selected="false" data-mk="video">Video</button>
+          <button type="button" role="tab" aria-selected="false" data-mk="chat">Chat</button>
+          <span class="make-price" data-mk-price><s>$0.04 elsewhere</s> <b>$0 for holders</b></span>
+        </div>
+        <input type="hidden" name="kind" value="image" data-mk-kind>
+        <div class="make-row">
+          <input class="make-in" name="prompt" maxlength="400" placeholder="A glass strawberry on hot pink" data-mk-in aria-label="Describe what to make">
+          <button class="make-go" type="submit">Make It</button>
+        </div>
+      </form>
+      <div class="cta">
+        <a class="pill pill-white" href="#" data-buy data-magnetic><span class="mg-in">Buy $COMPUTE</span></a>
+        <a class="pill pill-ink" href="/app" data-signin-link>Sign In</a>
+        <button class="pill pill-ghost ca" data-ca type="button"><span class="ca-k">CA</span><span data-ca-v>Drops at launch</span></button>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- HOW IT WORKS: four steps -->
+<!-- HOW IT WORKS: the loop, drawn live -->
 <section class="start" id="how">
-  <h2 class="big center">How it works,<br>in four steps.</h2>
-  <ol class="steps steps-4">
-    <li><span class="n">1</span><b>Buy and hold $COMPUTE.</b><span>Any amount. A bigger bag gets a bigger share.</span></li>
-    <li><span class="n">2</span><b>Fees buy AI credits.</b><span>Every buy and sell pays a creator fee, and that fee pays for image, video and chat credits.</span></li>
-    <li><span class="n">3</span><b>Credits split every hour.</b><span>Each hour the chain is read and the credits are split by bag size.</span></li>
-    <li><span class="n">4</span><b>Sign in and make stuff.</b><span>Sign one message with your wallet, never a transaction, then spend your credits.</span></li>
+  <div class="loop-head">
+    <p class="tag">How It Works</p>
+    <h2 class="big">From a trade<br>to your next image.</h2>
+    <p class="loop-sub">Every coin you see drop is a fee. Every circle is a wallet. The bigger the bag, the bigger the circle and the more it gets.</p>
+  </div>
+  <div class="loop-stage">
+    <canvas class="loop-canvas" data-loop aria-label="Trades drop fees into the chip, and the chip sends credits out to every holder, bigger bags getting more"></canvas>
+    <span class="loop-lab l1" aria-hidden="true">The chart</span>
+    <span class="loop-lab l2" aria-hidden="true">The chip</span>
+    <span class="loop-lab l3" aria-hidden="true">Holders</span>
+  </div>
+  <ol class="loop-steps">
+    <li><span class="n">01</span><b>A trade pays a fee.</b><span>Every buy and sell of $COMPUTE pays a small creator fee.</span></li>
+    <li><span class="n">02</span><b>The fee feeds the chip.</b><span>That fee buys image, video and chat credits at normal API prices.</span></li>
+    <li><span class="n">03</span><b>Split every hour.</b><span>The chain is read each hour and credits go out by bag size.</span></li>
+    <li><span class="n">04</span><b>You make stuff.</b><span>Sign one message with your wallet, never a transaction, and spend them.</span></li>
   </ol>
-  <div class="cta center"><a class="pill pill-ink pill-lg" href="/app" data-signin-link>Sign In with Your Wallet</a></div>
+  <div class="cta"><a class="pill pill-ink pill-lg" href="/app" data-signin-link>Sign In with Your Wallet</a><span class="tag">Free to sign in. It can't move your funds.</span></div>
 </section>
 
 <!-- FEES: three statements, one chip, pinned -->
@@ -244,6 +269,6 @@
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
-<script type="module" src="main.js?v=13"></script>
+<script type="module" src="main.js?v=14"></script>
 </body>
 </html>
