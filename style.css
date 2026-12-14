@@ -199,7 +199,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
 .marq:hover .marq-row{animation-play-state:paused}
 @keyframes marq{to{transform:translateX(calc(-50% - 8px))}}
 .tile{width:260px;flex:none;background:var(--white);border-radius:28px;padding:10px;box-shadow:0 14px 30px var(--shade-s)}
-.tile img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:20px}
+.tile img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:20px}
 .tile figcaption{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:12px 6px 4px;font-size:13px;color:var(--ink-2);line-height:1.3}
 .tile figcaption b{font-family:var(--disp);font-weight:900;color:var(--core);font-size:15px}
 
@@ -245,6 +245,26 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
 }
 @media (prefers-reduced-motion:reduce){.marq-row,.live-dot{animation:none}}
 
+/* v8: sheets, boop, bag chip, wordmark */
+.how,.app,.bag,.start,.sleep,.faq,.rules,.foot{position:relative;border-radius:56px 56px 0 0;margin-top:-56px}
+.hero{padding-bottom:96px}
+.made{margin-top:0;padding-top:0}
+.chip-hit{position:absolute;inset:14%;border-radius:30%;pointer-events:auto;cursor:pointer;z-index:2}
+.chip-hit:focus-visible{outline-offset:-10px}
+.coin{position:absolute;left:0;top:0;width:88px;height:auto;pointer-events:none;z-index:1;will-change:transform;filter:drop-shadow(0 8px 10px rgba(11,27,51,.2))}
+.out-chip{width:160px;height:160px;display:grid;place-items:center;margin-bottom:4px}
+.out-chip img{width:100%;transition:filter .4s;will-change:transform}
+.tile{transition:translate .35s cubic-bezier(.2,.9,.3,1.3),rotate .35s}
+.tile:hover{translate:0 -10px;rotate:-2deg}
+.foot{padding-bottom:0}
+.foot-word{font-family:var(--disp);font-weight:900;font-size:27vw;line-height:.74;letter-spacing:-.06em;color:var(--ink);margin:60px calc(-1 * var(--pad)) 0;white-space:nowrap;user-select:none;translate:0 6%}
+@media (max-width:900px){
+  .how,.app,.bag,.start,.sleep,.faq,.rules,.foot{border-radius:32px 32px 0 0;margin-top:-32px}
+  .hero{padding-bottom:64px}
+  .coin{width:58px}
+  .out-chip{width:120px;height:120px}
+}
+
 /* phones */
 @media (max-width:900px){
   .links{display:none}
@@ -253,7 +273,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
   .hero{padding-bottom:28px}
   .word{top:21%}
   .chip-wrap{width:min(68vw,33svh);top:45%}
-  .cta{flex-wrap:nowrap}
+  .hero .cta{flex-wrap:nowrap}
   .hero .pill{height:50px;padding:0 18px;font-size:16px}
   .hero .ca{font-size:13px}
   .hero-row{flex-direction:column;align-items:flex-start;gap:18px}

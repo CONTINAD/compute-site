@@ -37,7 +37,8 @@ function heroIn() {
   tl.from('.word .ch', { yPercent: 110, opacity: 0, duration: 1.1, stagger: .05 })
     .from(chipWrap, { y: -window.innerHeight * .7, scale: .6, rotate: -14, duration: 1.15, ease: 'bounce.out' }, .25)
     .from('.hero-row > *', { y: 30, opacity: 0, duration: .8, stagger: .1 }, .8)
-    .from('.nav', { y: -90, duration: .9 }, .3);
+    .from('.nav', { y: -90, duration: .9 }, .3)
+    .add(() => boop(), 1.9);
 }
 if (matchMedia('(hover: hover)').matches && !RM) {
   const rx = gsap.quickTo(chipWrap, 'rotationY', { duration: .8, ease: 'power3.out' }), ry = gsap.quickTo(chipWrap, 'rotationX', { duration: .8, ease: 'power3.out' });
@@ -48,6 +49,34 @@ if (matchMedia('(hover: hover)').matches && !RM) {
     rx(x * 22); ry(-y * 16); mx(-50 + x * 6);
   });
 }
+
+// BOOP: tap the chip, it squishes and pays out coins
+const COIN = 'assets/chip/coin.webp';
+function burst(n = 10) {
+  if (RM) return;
+  const hero = $('.hero'), hr = hero.getBoundingClientRect(), cr = chipWrap.getBoundingClientRect();
+  const cx = cr.left - hr.left + cr.width / 2, cy = cr.top - hr.top + cr.height * .55, floor = hr.height + 80;
+  for (let i = 0; i < n; i++) {
+    const c = document.createElement('img'); c.src = COIN; c.className = 'coin'; c.alt = ''; hero.appendChild(c);
+    const w = c.offsetWidth || 64, dx = (Math.random() - .5) * Math.min(innerWidth * .9, 1100), up = 160 + Math.random() * 260, t = .55 + Math.random() * .25;
+    gsap.set(c, { x: cx - w / 2, y: cy - w / 2, scale: .5, rotate: Math.random() * 360 });
+    gsap.to(c, { x: cx - w / 2 + dx, duration: t * 2.6, ease: 'power1.out' });
+    gsap.to(c, { rotate: '+=' + (Math.random() < .5 ? -1 : 1) * (360 + Math.random() * 540), scale: .7 + Math.random() * .5, duration: t * 2.6, ease: 'none' });
+    gsap.timeline({ onComplete: () => c.remove() })
+      .to(c, { y: cy - up, duration: t, ease: 'power2.out' })
+      .to(c, { y: floor, duration: t * 1.6, ease: 'power2.in' });
+  }
+}
+function boop() {
+  if (RM) return;
+  const img = chipWrap;
+  gsap.timeline()
+    .to(img, { scaleX: 1.18, scaleY: .8, duration: .12, ease: 'power2.out' })
+    .to(img, { scaleX: .9, scaleY: 1.14, duration: .14, ease: 'power2.out' })
+    .to(img, { scaleX: 1, scaleY: 1, duration: .8, ease: 'elastic.out(1,.35)' });
+  burst(8 + Math.round(Math.random() * 6));
+}
+$('[data-boop]').addEventListener('click', boop);
 
 // HOW: pinned three-beat story on desktop
 function how() {
@@ -74,11 +103,11 @@ function how() {
 
 // APP: the phone makes things, credits tick down, every bill says $0
 const JOBS = [
-  { src: 'assets/img/out-sneaker.jpg', p: 'an orange paper sneaker, studio shot' },
-  { src: 'assets/img/out-cat.jpg', p: 'my cat as a tudor king, oil painting' },
-  { src: 'assets/img/out-pool.jpg', p: 'astronaut floating in a pool, film photo' },
-  { src: 'assets/img/out-ramen.jpg', p: 'tiny ramen shop diorama at night' },
-  { src: 'assets/img/out-fox.jpg', p: 'a fox astronaut toy sitting on the moon' },
+  { src: 'assets/ex/corgi.jpg', p: 'my corgi in a yellow raincoat, film photo' },
+  { src: 'assets/ex/strawberry.jpg', p: 'a glass strawberry on hot pink, product shot' },
+  { src: 'assets/ex/planet.jpg', p: 'tiny clay house on a little blue planet' },
+  { src: 'assets/ex/octopus.jpg', p: 'knitted wool octopus toy, studio photo' },
+  { src: 'assets/ex/balloon.jpg', p: 'an astronaut made of balloons, blue sky' },
 ];
 function phone() {
   const cv = $('[data-phone-cv]'), ctx = cv.getContext('2d'), step = $('[data-pstep]'), pr = $('[data-pprompt]');
@@ -137,6 +166,9 @@ function bag() {
     $('[data-n-vid]').textContent = (month / PRICE.vid / 60).toFixed(1);
     $('[data-n-chat]').textContent = fmt(month / PRICE.chat);
     [bagIn, volIn].forEach(i => i.style.setProperty('--p', i.value / 10 + '%'));
+    const chip = $('[data-bag-chip]'), g = Math.min(1, Math.log10(Math.max(month, 1)) / 4);
+    gsap.to(chip, { scale: .45 + (+bagIn.value / 1000) * .75, duration: snap ? 0 : .6, ease: 'elastic.out(1,.5)' });
+    chip.style.filter = `drop-shadow(0 0 ${Math.round(6 + g * 34)}px rgba(255,122,26,${(.15 + g * .65).toFixed(2)})) drop-shadow(0 14px 18px rgba(11,27,51,.18))`;
     gsap.to(shown, { m: month, duration: snap ? 0 : .5, ease: 'power3.out', onUpdate: () => {
       out.textContent = '$' + (shown.m < 10 ? shown.m.toFixed(2) : fmt(shown.m));
     } });
@@ -189,6 +221,7 @@ function reveals() {
   gsap.from('.steps li', { y: 70, opacity: 0, duration: .9, stagger: .12, ease: 'power3.out', scrollTrigger: { trigger: '.steps', start: 'top 85%' } });
   gsap.from('.steps .n', { scale: 0, duration: .9, stagger: .12, ease: 'elastic.out(1,.5)', scrollTrigger: { trigger: '.steps', start: 'top 85%' } });
   gsap.from('.rule', { y: 60, opacity: 0, duration: .8, stagger: .08, ease: 'power3.out', scrollTrigger: { trigger: '.rule-grid', start: 'top 85%' } });
+  gsap.from('.foot-word', { yPercent: 40, ease: 'none', scrollTrigger: { trigger: '.foot', start: 'top bottom', end: 'bottom bottom', scrub: true } });
   gsap.from('.foot-chip', { y: 160, scale: .5, rotate: -20, duration: 1.4, ease: 'elastic.out(1,.5)', scrollTrigger: { trigger: '.foot', start: 'top 70%' } });
   $$('.step-m').forEach(el => gsap.from(el.querySelector('img'), { scale: .6, rotate: -12, opacity: 0, duration: 1.1, ease: 'elastic.out(1,.55)', scrollTrigger: { trigger: el, start: 'top 80%' } }));
   // hero leaves: word spreads, chip lifts
