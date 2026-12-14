@@ -48,10 +48,23 @@ console.log('[config]', JSON.stringify({ ca: cfg0.ca ? 'set' : 'missing (shows "
 if (clean(process.env.COIN_CA) && !cfg0.ca) console.warn('[config] COIN_CA is set but is not a valid Solana address, so it is ignored');
 
 // ---- helpers ---------------------------------------------------------------
+// Security headers on every response, so browsers, wallets and scanners see a locked-down site.
+const SECURITY = {
+  'Strict-Transport-Security': 'max-age=63072000; includeSubDomains',
+  'X-Frame-Options': 'DENY',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+  'Cross-Origin-Opener-Policy': 'same-origin',
+  'Content-Security-Policy': [
+    "default-src 'self'", "script-src 'self' 'unsafe-inline'", "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' https://fonts.gstatic.com data:", "img-src 'self' data: blob:", "media-src 'self' blob:", "connect-src 'self'",
+    "frame-src 'none'", "frame-ancestors 'none'", "object-src 'none'", "base-uri 'self'", "form-action 'self'", 'upgrade-insecure-requests',
+  ].join('; '),
+};
 function send(req, res, status, type, body, cache) {
   const headers = {
     'Content-Type': type, 'Cache-Control': cache || 'no-cache',
     'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin',
+    ...SECURITY,
   };
   const ae = req.headers['accept-encoding'] || '';
   if (body.length > 1024 && /\bgzip\b/.test(ae) && /text|javascript|json|svg|xml/.test(type)) {
@@ -108,6 +121,11 @@ const server = http.createServer((req, res) => {
     const url = new URL(req.url, 'http://x');
     let p = decodeURIComponent(url.pathname);
 
+    const proto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim();
+    const host = String(req.headers.host || '');
+    if (proto === 'http' && p !== '/health' && /^[a-z0-9.-]+$/i.test(host) && !/^(localhost|127\.)/.test(host)) {
+      res.writeHead(301, { Location: `https://${host}${req.url}` }); return res.end();
+    }
     if (p === '/health') return send(req, res, 200, 'text/plain', Buffer.from('ok'));
     if (p === '/api/live') {
       const ca = readConfig().ca;
