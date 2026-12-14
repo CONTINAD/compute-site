@@ -92,6 +92,20 @@ function originOf(req) {
 // One upstream call per 20 seconds no matter how many visitors, so a launch rush
 // can't get the site rate-limited by DexScreener. Stale data is served if it fails.
 let live = { at: 0, body: null, p: null };
+// pump.fun creator fee (its help page, Dec 2026): 0.30% on the bonding curve; on PumpSwap it's tiered by market cap
+// in SOL: under 420 SOL 0.30%, 420-1470 0.95%, 1470-2460 0.90%, 2460-3440 0.85%, then it scales down. Past 3440 SOL
+// we show 0.30% so the estimate never runs high.
+function creatorFeeRate(pair, marketCapUsd) {
+  if (!pair || pair.dexId !== 'pumpswap') return 0.003;
+  const solUsd = Number(pair.priceUsd) / Number(pair.priceNative);
+  if (!(solUsd > 0) || !(marketCapUsd > 0)) return 0.003;
+  const mcSol = marketCapUsd / solUsd;
+  if (mcSol < 420) return 0.003;
+  if (mcSol < 1470) return 0.0095;
+  if (mcSol < 2460) return 0.009;
+  if (mcSol < 3440) return 0.0085;
+  return 0.003;
+}
 async function fetchLive(ca) {
   const ac = new AbortController(); const t = setTimeout(() => ac.abort(), 8000);
   try {
@@ -105,7 +119,8 @@ async function fetchLive(ca) {
       for (const k of Object.keys(w)) { w[k].buys += p.txns?.[k]?.buys || 0; w[k].sells += p.txns?.[k]?.sells || 0; w[k].vol += p.volume?.[k] || 0; }
       if (!top || (p.liquidity?.usd || 0) > (top.liquidity?.usd || 0)) top = p;
     }
-    return JSON.stringify({ ok: !!top, vol24: w.h24.vol, windows: w, priceUsd: Number(top?.priceUsd) || 0, marketCap: top?.marketCap || top?.fdv || 0, at: Date.now() });
+    const marketCap = top?.marketCap || top?.fdv || 0;
+    return JSON.stringify({ ok: !!top, vol24: w.h24.vol, windows: w, priceUsd: Number(top?.priceUsd) || 0, marketCap, feeRate: creatorFeeRate(top, marketCap), at: Date.now() });
   } finally { clearTimeout(t); }
 }
 function getLive(ca) {

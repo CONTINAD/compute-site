@@ -6,7 +6,7 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const { gsap, ScrollTrigger } = window;
 gsap.registerPlugin(ScrollTrigger);
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const FEE = 0.003, PRICE = { img: 0.04, vid: 0.30, chat: 0.01 }, CREDIT = 0.01;   // 1 credit = $0.01 of AI
+let FEE = 0.003; const PRICE = { img: 0.04, vid: 0.30, chat: 0.01 }, CREDIT = 0.01;   // 1 credit = $0.01 of AI
 const fmt = n => Math.round(n).toLocaleString('en-US');
 const logmap = (v, a, b) => a * Math.pow(b / a, v / 1000);
 const BAG0 = 518, VOL0 = 466;   // default sliders: 0.25% of supply, $500K a day
@@ -50,6 +50,7 @@ if (LIVE) {
 let liveP = null;
 const getLive = () => LIVE ? fetch('/api/live', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(null);
 if (LIVE) liveP = getLive();
+const feePct = () => (FEE * 100).toFixed(2) + '%';
 const short = a => a.slice(0, 4) + '…' + a.slice(-4);
 async function copyText(t) {
   try { await navigator.clipboard.writeText(t); return true; } catch (e) { /* fall back below */ }
@@ -229,9 +230,10 @@ function bag() {
   if (liveP) liveP.then(L => {
     const note = $('[data-bag-note]');
     if (!L || !(L.vol24 > 0)) { if (note) note.textContent = 'volume × 0.30% creator fee × 30 days × your share. Live volume shows here once trading data comes in.'; return; }
+    if (L.feeRate > 0 && L.feeRate < 0.02) FEE = L.feeRate;
     const v = Math.min(20000000, Math.max(20000, L.vol24));
     volIn.value = Math.round(1000 * Math.log(v / 20000) / Math.log(1000)); paint(true);
-    if (note) note.textContent = 'Starts at the real last-24h volume. volume × 0.30% creator fee × 30 days × your share. An estimate, not a promise.';
+    if (note) note.textContent = `Starts at the real last-24h volume. volume × ${feePct()} creator fee × 30 days × your share. An estimate, not a promise.`;
   });
   ScrollTrigger.create({ trigger: '.calc', start: 'top 75%', once: true, onEnter: () => { shown.m = 0; paint(); } });
 }
@@ -277,9 +279,10 @@ function poolLive() {
       li.innerHTML = `<span class="side buy">${fmt(x.buys)} BUYS</span><span class="amt">${fmt(x.sells)} sells · ${label}</span><span class="fee">${k(x.vol)}</span>`;
       tape.appendChild(li);
     }
+    if (L.feeRate > 0 && L.feeRate < 0.02) FEE = L.feeRate;
     const fees = (L.vol24 || 0) * FEE;
     feesEl.textContent = money(fees); credEl.textContent = fmt(fees / CREDIT);
-    if (note) note.textContent = 'Live from DexScreener, refreshed every 20 seconds. Fees estimated at 0.30% of volume.';
+    if (note) note.textContent = `Live from DexScreener, refreshed every 20 seconds. Fees estimated at pump.fun's current ${feePct()} creator fee.`;
   };
   (liveP || getLive()).then(draw);
   setInterval(() => { if (!document.hidden) getLive().then(L => L && draw(L)); }, 20000);
