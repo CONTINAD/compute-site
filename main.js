@@ -38,6 +38,13 @@ if (LIVE) {
     .filter(([, u]) => u).forEach(([n, u]) => { const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = n; box.appendChild(a); });
   const app = $('[data-app]'), au = okUrl(CFG.appUrl);
   if (app && au) { app.href = au; app.hidden = false; }
+  const fw = typeof CFG.feeWallet === 'string' && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(CFG.feeWallet) ? CFG.feeWallet : '';
+  const fp = $('[data-fee-wallet]');
+  if (fp && fw) {
+    fp.textContent = 'Yes. The fee wallet is ';
+    const a = document.createElement('a'); a.href = 'https://solscan.io/account/' + fw; a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = fw.slice(0, 4) + '…' + fw.slice(-4); fp.appendChild(a); fp.append(', so anyone can follow the money on chain.');
+  }
 })();
 // live market numbers from the server (DexScreener, cached there); null until the CA is set
 let liveP = null;

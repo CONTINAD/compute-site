@@ -41,6 +41,7 @@ function readConfig() {
   const tg = clean(process.env.TELEGRAM_URL); if (isUrl(tg)) cfg.telegramUrl = tg;
   const dc = clean(process.env.DISCORD_URL); if (isUrl(dc)) cfg.discordUrl = dc;
   const app = clean(process.env.APP_URL); if (isUrl(app)) cfg.appUrl = app;
+  const fw = clean(process.env.FEE_WALLET); if (!placeholder(fw) && isSolanaCA(fw)) cfg.feeWallet = fw;
   return cfg;
 }
 const cfg0 = readConfig();
