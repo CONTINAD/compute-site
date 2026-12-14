@@ -2,8 +2,9 @@
   "name": "site",
   "private": true,
   "version": "1.0.0",
-  "description": "Static site with launch variables, served on Railway",
+  "description": "Compute site and credits app, served on Railway",
   "main": "server.js",
   "scripts": { "start": "node server.js" },
+  "dependencies": { "pg": "^8.13.0" },
   "engines": { "node": ">=18" }
 }

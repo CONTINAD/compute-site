@@ -40,7 +40,7 @@ if (LIVE) {
   const box = $('[data-socials]'); if (!box) return;
   [['X', okUrl(CFG.xUrl)], ['Telegram', okUrl(CFG.telegramUrl)], ['Discord', okUrl(CFG.discordUrl)], ['Chart', okUrl(CFG.chartUrl)]]
     .filter(([, u]) => u).forEach(([n, u]) => { const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = n; box.appendChild(a); });
-  const app = $('[data-app]'), au = okUrl(CFG.appUrl);
+  const app = $('[data-app]'), au = okUrl(CFG.appUrl) || (typeof CFG.appUrl === 'string' && /^\/[a-z0-9/_-]*$/i.test(CFG.appUrl) ? CFG.appUrl : '');
   if (app && au) { app.href = au; app.hidden = false; }
   const fw = typeof CFG.feeWallet === 'string' && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(CFG.feeWallet) ? CFG.feeWallet : '';
   const fp = $('[data-fee-wallet]');

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>compute app</title>
+<meta name="description" content="Hold $COMPUTE, sign in with your wallet, make images, video and chat with your share of the fees.">
+<meta name="theme-color" content="#5BB6F5">
+<link rel="icon" href="assets/chip/icon.png">
+<link rel="apple-touch-icon" href="assets/chip/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<script src="config.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="assets/chip/icon.png" alt="" width="34" height="34"><span>compute</span></a>
+  <div class="who">
+    <span class="wallet" data-wallet hidden></span>
+    <button class="btn btn-ink" data-signin>sign in</button>
+    <button class="btn btn-ghost" data-signout hidden>sign out</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="banner" data-banner hidden></p>
+
+  <section class="hero">
+    <div class="card bal">
+      <p class="tag">your credits</p>
+      <p class="num" data-credits>--</p>
+      <p class="fine" data-credits-note>Sign in with your wallet to see your share.</p>
+    </div>
+    <div class="card stat">
+      <p class="tag">your share</p>
+      <p class="mid" data-share>--</p>
+      <p class="fine" data-share-note>of the holders counted at the last split</p>
+    </div>
+    <div class="card stat">
+      <p class="tag">next split in</p>
+      <p class="mid" data-next>--:--</p>
+      <p class="fine" data-last>No split yet.</p>
+    </div>
+  </section>
+
+  <section class="card make">
+    <div class="tabs" role="tablist">
+      <button role="tab" class="tab on" data-kind="image" aria-selected="true">image</button>
+      <button role="tab" class="tab" data-kind="video" aria-selected="false">video</button>
+      <button role="tab" class="tab" data-kind="chat" aria-selected="false">chat</button>
+    </div>
+    <div class="chat" data-chat hidden></div>
+    <form class="ask" data-form>
+      <textarea data-prompt rows="2" maxlength="1200" placeholder="a chrome robot reading the morning paper, studio light"></textarea>
+      <button class="btn btn-core" data-go type="submit"><span data-go-label>make it</span><small data-cost></small></button>
+    </form>
+    <p class="fine err" data-err role="status"></p>
+    <div class="grid" data-grid></div>
+  </section>
+
+  <p class="fine foot">Credits come from $COMPUTE trading fees and split every hour by bag. Signing in is a message signature, never a transaction. Credits can go to zero if nobody trades. Not financial advice.</p>
+</main>
+
+<div class="sheet" data-sheet hidden>
+  <div class="sheet-in card">
+    <p class="h">sign in with your wallet</p>
+    <p class="fine">You sign one message. No transaction, no approval, no fees.</p>
+    <div class="wallets" data-wallets></div>
+    <button class="btn btn-ghost close" data-close>cancel</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

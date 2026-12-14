@@ -6,6 +6,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
+const engine = require('./engine.js');
 
 const ROOT = __dirname;
 const PORT = Number(process.env.PORT) || 8080;
@@ -21,7 +22,7 @@ const TYPES = {
   '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml',
 };
 const COMPRESS = new Set(['.html', '.js', '.mjs', '.css', '.json', '.svg', '.txt', '.xml']);
-const HIDDEN = new Set(['server.js', 'package.json', 'package-lock.json', 'railway.json', 'README.md']);
+const HIDDEN = new Set(['server.js', 'engine.js', 'store.js', 'db', '.gitignore', 'package.json', 'package-lock.json', 'railway.json', 'README.md', 'VARIABLES.md', 'data']);
 
 // ---- variables -------------------------------------------------------------
 const clean = v => (typeof v === 'string' ? v.trim() : '');
@@ -40,7 +41,7 @@ function readConfig() {
   const x = clean(process.env.X_URL); if (isUrl(x)) cfg.xUrl = x;
   const tg = clean(process.env.TELEGRAM_URL); if (isUrl(tg)) cfg.telegramUrl = tg;
   const dc = clean(process.env.DISCORD_URL); if (isUrl(dc)) cfg.discordUrl = dc;
-  const app = clean(process.env.APP_URL); if (isUrl(app)) cfg.appUrl = app;
+  const app = clean(process.env.APP_URL); if (isUrl(app) || /^\/[a-z0-9/_-]*$/i.test(app)) cfg.appUrl = app;
   const fw = clean(process.env.FEE_WALLET); if (!placeholder(fw) && isSolanaCA(fw)) cfg.feeWallet = fw;
   return cfg;
 }
@@ -57,7 +58,7 @@ const SECURITY = {
   'Cross-Origin-Opener-Policy': 'same-origin',
   'Content-Security-Policy': [
     "default-src 'self'", "script-src 'self' 'unsafe-inline'", "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "font-src 'self' https://fonts.gstatic.com data:", "img-src 'self' data: blob:", "media-src 'self' blob:", "connect-src 'self'",
+    "font-src 'self' https://fonts.gstatic.com data:", "img-src 'self' data: blob: https:", "media-src 'self' blob: https:", "connect-src 'self'",
     "frame-src 'none'", "frame-ancestors 'none'", "object-src 'none'", "base-uri 'self'", "form-action 'self'", 'upgrade-insecure-requests',
   ].join('; '),
 };
@@ -133,15 +134,17 @@ function getLive(ca) {
 // ---- server ----------------------------------------------------------------
 const server = http.createServer((req, res) => {
   try {
-    if (req.method !== 'GET' && req.method !== 'HEAD') return send(req, res, 405, 'text/plain', Buffer.from('method not allowed'));
     const url = new URL(req.url, 'http://x');
     let p = decodeURIComponent(url.pathname);
+    const isApp = p.startsWith('/api/app/');
+    if (!isApp && req.method !== 'GET' && req.method !== 'HEAD') return send(req, res, 405, 'text/plain', Buffer.from('method not allowed'));
 
     const proto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim();
     const host = String(req.headers.host || '');
     if (proto === 'http' && p !== '/health' && /^[a-z0-9.-]+$/i.test(host) && !/^(localhost|127\.)/.test(host)) {
       res.writeHead(301, { Location: `https://${host}${req.url}` }); return res.end();
     }
+    if (isApp) return engine.handle(req, res, p, SECURITY);
     if (p === '/health') return send(req, res, 200, 'text/plain', Buffer.from('ok'));
     if (p === '/robots.txt') { const o = originOf(req); return send(req, res, 200, 'text/plain; charset=utf-8', Buffer.from('User-agent: *\nAllow: /\nDisallow: /api/\n' + (o ? `Sitemap: ${o}/sitemap.xml\n` : '')), 'public, max-age=3600'); }
     if (p === '/sitemap.xml') { const o = originOf(req); return send(req, res, 200, 'application/xml; charset=utf-8', Buffer.from(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${o}/</loc></url></urlset>\n`), 'public, max-age=3600'); }
@@ -193,5 +196,6 @@ function notFound(req, res) {
 
 server.keepAliveTimeout = 65000;
 server.headersTimeout = 66000;
+engine.start();
 server.listen(PORT, '0.0.0.0', () => console.log(`[server] listening on ${PORT}`));
 process.on('SIGTERM', () => server.close(() => process.exit(0)));
