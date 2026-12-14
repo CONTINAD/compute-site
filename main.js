@@ -1,12 +1,13 @@
-// COMPUTE v6 — one object, light world. Every number is simulated until launch.
+// COMPUTE v6 — one object, light world. Before launch the same layout shows empty states.
 import { smooth } from './fx/smooth.js';
 import { magnetic } from './fx/magnetic.js';
+import { loop } from './fx/loop.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const { gsap, ScrollTrigger } = window;
 gsap.registerPlugin(ScrollTrigger);
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const FEE = 0.003, PRICE = { img: 0.04, vid: 0.30, chat: 0.01 }, CREDIT = 0.01;   // 1 credit = $0.01 of AI
+let FEE = 0.003; const PRICE = { img: 0.04, vid: 0.30, chat: 0.01 }, CREDIT = 0.01;   // 1 credit = $0.01 of AI
 const fmt = n => Math.round(n).toLocaleString('en-US');
 const logmap = (v, a, b) => a * Math.pow(b / a, v / 1000);
 const BAG0 = 518, VOL0 = 466;   // default sliders: 0.25% of supply, $500K a day
@@ -21,8 +22,59 @@ function fitWord(el) {
 // toast + stubs (no CA until launch)
 const toast = $('.toast'); let tt;
 const say = m => { toast.textContent = m; toast.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove('on'), 2400); };
-$$('[data-buy]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); say('Not live yet. The buy link drops with the CA.'); }));
-$$('[data-ca]').forEach(b => b.addEventListener('click', () => say('No contract yet. It drops at launch.')));
+// launch config: filled from Railway variables via /config.js; empty means pre-launch
+const CFG = window.SITE_CONFIG || {};
+const CA = typeof CFG.ca === 'string' && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(CFG.ca) ? CFG.ca : '';
+const BUY = typeof CFG.buyUrl === 'string' && /^https:\/\//.test(CFG.buyUrl) ? CFG.buyUrl : '';
+const okUrl = u => typeof u === 'string' && /^https:\/\/[^\s"'<>]+$/.test(u) ? u : '';
+const LIVE = !!CA;   // before the CA is set, the same launched layout shows empty states, never made-up numbers
+if (LIVE) {
+  const mn = $('[data-models-note]'); if (mn) mn.remove();
+  const pn = $('[data-pool-note]'); if (pn) pn.textContent = 'Live trading data is loading.';
+}
+(() => {
+  const box = $('[data-socials]'); if (!box) return;
+  [['X', okUrl(CFG.xUrl)], ['Telegram', okUrl(CFG.telegramUrl)], ['Discord', okUrl(CFG.discordUrl)], ['Chart', okUrl(CFG.chartUrl)]]
+    .filter(([, u]) => u).forEach(([n, u]) => { const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = n; box.appendChild(a); });
+  const app = $('[data-app]'), au = okUrl(CFG.appUrl) || (typeof CFG.appUrl === 'string' && /^\/[a-z0-9/_-]*$/i.test(CFG.appUrl) ? CFG.appUrl : '');
+  if (au) { if (app) app.href = au; $$('[data-signin-link]').forEach(a => { a.href = au; }); }
+  const fw = typeof CFG.feeWallet === 'string' && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(CFG.feeWallet) ? CFG.feeWallet : '';
+  const fp = $('[data-fee-wallet]');
+  if (fp && !fw && LIVE) fp.textContent = 'Yes. The creator fee goes to the coin\'s creator wallet, which anyone can look up from its pump.fun page.';
+  if (fp && fw) {
+    fp.textContent = 'Yes. The fee wallet is ';
+    const a = document.createElement('a'); a.href = 'https://solscan.io/account/' + fw; a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = fw.slice(0, 4) + '…' + fw.slice(-4); fp.appendChild(a); fp.append(', so anyone can follow the money on chain.');
+  }
+})();
+// live market numbers from the server (DexScreener, cached there); null until the CA is set
+let liveP = null;
+const getLive = () => LIVE ? fetch('/api/live', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(null);
+if (LIVE) liveP = getLive();
+const feePct = () => (FEE * 100).toFixed(2) + '%';
+const short = a => a.slice(0, 4) + '…' + a.slice(-4);
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) { /* fall back below */ }
+  try {
+    const x = document.createElement('textarea');
+    x.value = t; x.setAttribute('readonly', ''); x.style.position = 'fixed'; x.style.opacity = '0';
+    document.body.appendChild(x); x.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(x);
+    return ok;
+  } catch (e) { return false; }
+}
+$$('[data-buy]').forEach(a => {
+  if (BUY) { a.href = BUY; a.target = '_blank'; a.rel = 'noopener'; }
+  else a.addEventListener('click', e => { e.preventDefault(); say('Not live yet. The buy link drops with the CA.'); });
+});
+$$('[data-ca]').forEach(b => {
+  if (CA) {
+    const v = b.querySelector('[data-ca-v]'); if (v) v.textContent = short(CA);
+    b.title = CA; b.setAttribute('aria-label', 'Copy contract address ' + CA);
+    b.addEventListener('click', async () => say((await copyText(CA)) ? 'CA copied.' : CA));
+  } else b.addEventListener('click', () => say('No contract yet. It drops at launch.'));
+});
 
 // HERO: split the word into letters, chip drops in, follows the cursor a little
 const word = $('[data-word]');
@@ -103,11 +155,11 @@ function how() {
 
 // APP: the phone makes things, credits tick down, every bill says $0
 const JOBS = [
-  { src: 'assets/ex/corgi.jpg', p: 'my corgi in a yellow raincoat, film photo' },
-  { src: 'assets/ex/strawberry.jpg', p: 'a glass strawberry on hot pink, product shot' },
-  { src: 'assets/ex/planet.jpg', p: 'tiny clay house on a little blue planet' },
-  { src: 'assets/ex/octopus.jpg', p: 'knitted wool octopus toy, studio photo' },
-  { src: 'assets/ex/balloon.jpg', p: 'an astronaut made of balloons, blue sky' },
+  { src: 'assets/ex/corgi.jpg', p: 'My corgi in a yellow raincoat, film photo' },
+  { src: 'assets/ex/strawberry.jpg', p: 'A glass strawberry on hot pink, product shot' },
+  { src: 'assets/ex/planet.jpg', p: 'Tiny clay house on a little blue planet' },
+  { src: 'assets/ex/octopus.jpg', p: 'Knitted wool octopus toy, studio photo' },
+  { src: 'assets/ex/balloon.jpg', p: 'An astronaut made of balloons, blue sky' },
 ];
 function phone() {
   const cv = $('[data-phone-cv]'), ctx = cv.getContext('2d'), step = $('[data-pstep]'), pr = $('[data-pprompt]');
@@ -139,8 +191,8 @@ function phone() {
     const j = JOBS[k % JOBS.length], img = imgs[k % JOBS.length];
     const go = () => typeIt(j.p, () => {
       const o = { t: 0 };
-      gsap.to(o, { t: 1, duration: 2.4, ease: 'power1.inOut', onUpdate: () => { draw(img, o.t); step.textContent = `step ${Math.round(o.t * 30)}/30`; }, onComplete: () => {
-        step.textContent = 'done · paid by fees';
+      gsap.to(o, { t: 1, duration: 2.4, ease: 'power1.inOut', onUpdate: () => { draw(img, o.t); step.textContent = `Step ${Math.round(o.t * 30)}/30`; }, onComplete: () => {
+        step.textContent = 'Done · Paid by fees';
         credits -= PRICE.img / CREDIT; credEl.textContent = fmt(credits); bar.style.width = (credits / 14400 * 100).toFixed(1) + '%';
         k++; setTimeout(() => running && run(), 2200);
       } });
@@ -176,11 +228,27 @@ function bag() {
   bagIn.value = BAG0; volIn.value = VOL0;
   [bagIn, volIn].forEach(i => i.addEventListener('input', () => paint()));
   paint(true);
+  if (liveP) liveP.then(L => {
+    const note = $('[data-bag-note]');
+    if (!L || !(L.vol24 > 0)) { if (note) note.textContent = 'Volume × creator fee × 30 days × your share. An estimate, not a promise. Real volume fills in once trading starts.'; return; }
+    if (L.feeRate > 0 && L.feeRate < 0.02) FEE = L.feeRate;
+    const v = Math.min(20000000, Math.max(20000, L.vol24));
+    volIn.value = Math.round(1000 * Math.log(v / 20000) / Math.log(1000)); paint(true);
+    if (note) note.textContent = `Starts at the real last-24h volume: volume × ${feePct()} creator fee × 30 days × your share. An estimate, not a promise.`;
+  });
   ScrollTrigger.create({ trigger: '.calc', start: 'top 75%', once: true, onEnter: () => { shown.m = 0; paint(); } });
 }
 
-// POOL: simulated trades at the default $500K/day, fees land in today's pool
+// POOL: before launch, the launched layout with empty rows; after, live data
 function pool() {
+  if (LIVE) return poolLive();
+  const tape0 = $('[data-tape]');
+  for (const label of ['Last 5 min', 'Last hour', 'Last 6 hours', 'Last 24 hours']) {
+    const li = document.createElement('li');
+    li.innerHTML = `<span class="side buy">— BUYS</span><span class="amt">— SELLS · ${label}</span><span class="fee">—</span>`;
+    tape0.appendChild(li);
+  }
+  return;
   const tape = $('[data-tape]'), feesEl = $('[data-fees]'), credEl = $('[data-credits]');
   const VOL = logmap(VOL0, 20000, 20000000), d = new Date();
   const dayFrac = (d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds()) / 86400;
@@ -201,6 +269,31 @@ function pool() {
   let on = false, t;
   const loop = () => { if (!on) return; add(true); t = setTimeout(loop, 900 + Math.random() * 1500); };
   ScrollTrigger.create({ trigger: '.pool', start: 'top bottom', end: 'bottom top', onToggle: st => { on = st.isActive; clearTimeout(t); if (on) loop(); } });
+}
+
+// POOL, live: real trade counts and volume, refreshed every 20 seconds. No made-up trades.
+function poolLive() {
+  const tape = $('[data-tape]'), feesEl = $('[data-fees]'), credEl = $('[data-credits]');
+  const tag = $('[data-pool-tag]'), note = $('[data-pool-note]');
+  if (tag) tag.textContent = 'Est. creator fees, last 24h';
+  const money = n => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const k = n => n >= 1e6 ? '$' + (n / 1e6).toFixed(2) + 'M' : n >= 1e3 ? '$' + (n / 1e3).toFixed(1) + 'K' : '$' + Math.round(n);
+  const draw = L => {
+    if (!L) { if (note) note.textContent = 'Live trading data is loading. It can take a few minutes after launch to show up.'; return; }
+    tape.innerHTML = '';
+    for (const [w, label] of [['m5', 'Last 5 min'], ['h1', 'Last hour'], ['h6', 'Last 6 hours'], ['h24', 'Last 24 hours']]) {
+      const x = L.windows[w] || { buys: 0, sells: 0, vol: 0 };
+      const li = document.createElement('li');
+      li.innerHTML = `<span class="side buy">${fmt(x.buys)} BUYS</span><span class="amt">${fmt(x.sells)} SELLS · ${label}</span><span class="fee">${k(x.vol)}</span>`;
+      tape.appendChild(li);
+    }
+    if (L.feeRate > 0 && L.feeRate < 0.02) FEE = L.feeRate;
+    const fees = (L.vol24 || 0) * FEE;
+    feesEl.textContent = money(fees); credEl.textContent = fmt(fees / CREDIT);
+    if (note) note.textContent = `Live from DexScreener, refreshed every 20 seconds. Fees estimated at pump.fun's current ${feePct()} creator fee.`;
+  };
+  (liveP || getLive()).then(draw);
+  setInterval(() => { if (!document.hidden) getLive().then(L => L && draw(L)); }, 20000);
 }
 
 // snapshot countdown to the next full hour
@@ -238,3 +331,25 @@ document.fonts.ready.then(() => {
   pool(); phone(); bag(); snap(); reveals();
   ScrollTrigger.refresh();
 });
+
+// the loop, drawn live under the hero
+const lc = $('[data-loop]'); if (lc) loop(lc, 'assets/chip/hero1.webp');
+// make-it bar: pick a kind, type, and land in the app with it filled in
+{
+  const f = $('[data-make]');
+  if (f) {
+    const PH = { image: 'A glass strawberry on hot pink', video: 'A paper boat drifting down a rainy street', chat: 'Write 5 tweet ideas for a launch' };
+    const PR = { image: '$0.04 elsewhere', video: '$0.30 a second elsewhere', chat: '$0.01 a message elsewhere' };
+    $$('[data-mk]', f).forEach(b => b.addEventListener('click', () => {
+      $$('[data-mk]', f).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); });
+      $('[data-mk-kind]', f).value = b.dataset.mk; $('[data-mk-in]', f).placeholder = PH[b.dataset.mk];
+      $('[data-mk-price] s', f).textContent = PR[b.dataset.mk];
+    }));
+    f.addEventListener('submit', e => {
+      e.preventDefault(); const inp = $('[data-mk-in]', f); const v = inp.value.trim() || inp.placeholder;
+      const sl = $('[data-signin-link]'); const base = (sl && sl.getAttribute('href')) || '/app';
+      const u = new URL(base, location.href); u.searchParams.set('kind', $('[data-mk-kind]', f).value); u.searchParams.set('prompt', v.slice(0, 400));
+      location.href = u.href;
+    });
+  }
+}
