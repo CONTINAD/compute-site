@@ -1,4 +1,4 @@
-// COMPUTE v6 — one object, light world. Every number is simulated until launch.
+// COMPUTE v6 — one object, light world. Before launch the same layout shows empty states.
 import { smooth } from './fx/smooth.js';
 import { magnetic } from './fx/magnetic.js';
 
@@ -26,22 +26,17 @@ const CFG = window.SITE_CONFIG || {};
 const CA = typeof CFG.ca === 'string' && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(CFG.ca) ? CFG.ca : '';
 const BUY = typeof CFG.buyUrl === 'string' && /^https:\/\//.test(CFG.buyUrl) ? CFG.buyUrl : '';
 const okUrl = u => typeof u === 'string' && /^https:\/\/[^\s"'<>]+$/.test(u) ? u : '';
-const LIVE = !!CA;   // once the CA is set, the page switches from simulated numbers to live ones
-// live mode: drop the preview labels; socials and the app button show whenever they're set
+const LIVE = !!CA;   // before the CA is set, the same launched layout shows empty states, never made-up numbers
 if (LIVE) {
-  $$('[data-preview]').forEach(e => e.remove());
-  const fn = $('[data-foot-note]'); if (fn) fn.textContent = 'Credits depend on volume and can go to zero. Not financial advice.';
-  const rt = $('[data-rules-tag]'); if (rt) rt.textContent = 'the rules';
   const mn = $('[data-models-note]'); if (mn) mn.remove();
   const pn = $('[data-pool-note]'); if (pn) pn.textContent = 'Live trading data is loading.';
-  const bn = $('[data-bag-note]'); if (bn) bn.textContent = 'volume × creator fee × 30 days × your share. An estimate, not a promise.';
 }
 (() => {
   const box = $('[data-socials]'); if (!box) return;
   [['X', okUrl(CFG.xUrl)], ['Telegram', okUrl(CFG.telegramUrl)], ['Discord', okUrl(CFG.discordUrl)], ['Chart', okUrl(CFG.chartUrl)]]
     .filter(([, u]) => u).forEach(([n, u]) => { const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = n; box.appendChild(a); });
   const app = $('[data-app]'), au = okUrl(CFG.appUrl) || (typeof CFG.appUrl === 'string' && /^\/[a-z0-9/_-]*$/i.test(CFG.appUrl) ? CFG.appUrl : '');
-  if (app && au) { app.href = au; app.hidden = false; }
+  if (au) { if (app) app.href = au; $$('[data-signin-link]').forEach(a => { a.href = au; }); }
   const fw = typeof CFG.feeWallet === 'string' && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(CFG.feeWallet) ? CFG.feeWallet : '';
   const fp = $('[data-fee-wallet]');
   if (fp && !fw && LIVE) fp.textContent = 'Yes. The creator fee goes to the coin\'s creator wallet, which anyone can look up from its pump.fun page.';
@@ -159,11 +154,11 @@ function how() {
 
 // APP: the phone makes things, credits tick down, every bill says $0
 const JOBS = [
-  { src: 'assets/ex/corgi.jpg', p: 'my corgi in a yellow raincoat, film photo' },
-  { src: 'assets/ex/strawberry.jpg', p: 'a glass strawberry on hot pink, product shot' },
-  { src: 'assets/ex/planet.jpg', p: 'tiny clay house on a little blue planet' },
-  { src: 'assets/ex/octopus.jpg', p: 'knitted wool octopus toy, studio photo' },
-  { src: 'assets/ex/balloon.jpg', p: 'an astronaut made of balloons, blue sky' },
+  { src: 'assets/ex/corgi.jpg', p: 'My corgi in a yellow raincoat, film photo' },
+  { src: 'assets/ex/strawberry.jpg', p: 'A glass strawberry on hot pink, product shot' },
+  { src: 'assets/ex/planet.jpg', p: 'Tiny clay house on a little blue planet' },
+  { src: 'assets/ex/octopus.jpg', p: 'Knitted wool octopus toy, studio photo' },
+  { src: 'assets/ex/balloon.jpg', p: 'An astronaut made of balloons, blue sky' },
 ];
 function phone() {
   const cv = $('[data-phone-cv]'), ctx = cv.getContext('2d'), step = $('[data-pstep]'), pr = $('[data-pprompt]');
@@ -195,8 +190,8 @@ function phone() {
     const j = JOBS[k % JOBS.length], img = imgs[k % JOBS.length];
     const go = () => typeIt(j.p, () => {
       const o = { t: 0 };
-      gsap.to(o, { t: 1, duration: 2.4, ease: 'power1.inOut', onUpdate: () => { draw(img, o.t); step.textContent = `step ${Math.round(o.t * 30)}/30`; }, onComplete: () => {
-        step.textContent = 'done · paid by fees';
+      gsap.to(o, { t: 1, duration: 2.4, ease: 'power1.inOut', onUpdate: () => { draw(img, o.t); step.textContent = `Step ${Math.round(o.t * 30)}/30`; }, onComplete: () => {
+        step.textContent = 'Done · Paid by fees';
         credits -= PRICE.img / CREDIT; credEl.textContent = fmt(credits); bar.style.width = (credits / 14400 * 100).toFixed(1) + '%';
         k++; setTimeout(() => running && run(), 2200);
       } });
@@ -234,18 +229,25 @@ function bag() {
   paint(true);
   if (liveP) liveP.then(L => {
     const note = $('[data-bag-note]');
-    if (!L || !(L.vol24 > 0)) { if (note) note.textContent = 'volume × 0.30% creator fee × 30 days × your share. Live volume shows here once trading data comes in.'; return; }
+    if (!L || !(L.vol24 > 0)) { if (note) note.textContent = 'Volume × creator fee × 30 days × your share. An estimate, not a promise. Real volume fills in once trading starts.'; return; }
     if (L.feeRate > 0 && L.feeRate < 0.02) FEE = L.feeRate;
     const v = Math.min(20000000, Math.max(20000, L.vol24));
     volIn.value = Math.round(1000 * Math.log(v / 20000) / Math.log(1000)); paint(true);
-    if (note) note.textContent = `Starts at the real last-24h volume. volume × ${feePct()} creator fee × 30 days × your share. An estimate, not a promise.`;
+    if (note) note.textContent = `Starts at the real last-24h volume: volume × ${feePct()} creator fee × 30 days × your share. An estimate, not a promise.`;
   });
   ScrollTrigger.create({ trigger: '.calc', start: 'top 75%', once: true, onEnter: () => { shown.m = 0; paint(); } });
 }
 
-// POOL: simulated trades at the default $500K/day, fees land in today's pool
+// POOL: before launch, the launched layout with empty rows; after, live data
 function pool() {
   if (LIVE) return poolLive();
+  const tape0 = $('[data-tape]');
+  for (const label of ['Last 5 min', 'Last hour', 'Last 6 hours', 'Last 24 hours']) {
+    const li = document.createElement('li');
+    li.innerHTML = `<span class="side buy">— BUYS</span><span class="amt">— SELLS · ${label}</span><span class="fee">—</span>`;
+    tape0.appendChild(li);
+  }
+  return;
   const tape = $('[data-tape]'), feesEl = $('[data-fees]'), credEl = $('[data-credits]');
   const VOL = logmap(VOL0, 20000, 20000000), d = new Date();
   const dayFrac = (d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds()) / 86400;
@@ -272,16 +274,16 @@ function pool() {
 function poolLive() {
   const tape = $('[data-tape]'), feesEl = $('[data-fees]'), credEl = $('[data-credits]');
   const tag = $('[data-pool-tag]'), note = $('[data-pool-note]');
-  if (tag) tag.textContent = 'est. creator fees, last 24h';
+  if (tag) tag.textContent = 'Est. creator fees, last 24h';
   const money = n => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const k = n => n >= 1e6 ? '$' + (n / 1e6).toFixed(2) + 'M' : n >= 1e3 ? '$' + (n / 1e3).toFixed(1) + 'K' : '$' + Math.round(n);
   const draw = L => {
     if (!L) { if (note) note.textContent = 'Live trading data is loading. It can take a few minutes after launch to show up.'; return; }
     tape.innerHTML = '';
-    for (const [w, label] of [['m5', 'last 5 min'], ['h1', 'last hour'], ['h6', 'last 6 hours'], ['h24', 'last 24 hours']]) {
+    for (const [w, label] of [['m5', 'Last 5 min'], ['h1', 'Last hour'], ['h6', 'Last 6 hours'], ['h24', 'Last 24 hours']]) {
       const x = L.windows[w] || { buys: 0, sells: 0, vol: 0 };
       const li = document.createElement('li');
-      li.innerHTML = `<span class="side buy">${fmt(x.buys)} BUYS</span><span class="amt">${fmt(x.sells)} sells · ${label}</span><span class="fee">${k(x.vol)}</span>`;
+      li.innerHTML = `<span class="side buy">${fmt(x.buys)} BUYS</span><span class="amt">${fmt(x.sells)} SELLS · ${label}</span><span class="fee">${k(x.vol)}</span>`;
       tape.appendChild(li);
     }
     if (L.feeRate > 0 && L.feeRate < 0.02) FEE = L.feeRate;

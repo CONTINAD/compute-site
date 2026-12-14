@@ -185,7 +185,7 @@ const BLOCK = /\b(child|children|kid|kids|minor|minors|underage|teen|teens|prete
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function testCard(kind, prompt) {
   const p = esc(prompt.slice(0, 90));
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="768" height="768" viewBox="0 0 768 768"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#CFE8FB"/><stop offset="1" stop-color="#5BB6F5"/></linearGradient></defs><rect width="768" height="768" rx="48" fill="url(#g)"/><text x="384" y="330" text-anchor="middle" font-family="system-ui,sans-serif" font-size="44" font-weight="800" fill="#0B1B33">test ${kind}</text><text x="384" y="390" text-anchor="middle" font-family="system-ui,sans-serif" font-size="22" fill="#0B1B33" opacity=".7">${p}</text><text x="384" y="700" text-anchor="middle" font-family="monospace" font-size="18" fill="#0B1B33" opacity=".55">no AI provider is connected yet</text></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="768" height="768" viewBox="0 0 768 768"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#CFE8FB"/><stop offset="1" stop-color="#5BB6F5"/></linearGradient></defs><rect width="768" height="768" rx="48" fill="url(#g)"/><text x="384" y="330" text-anchor="middle" font-family="system-ui,sans-serif" font-size="44" font-weight="800" fill="#0B1B33">Test ${kind}</text><text x="384" y="390" text-anchor="middle" font-family="system-ui,sans-serif" font-size="22" fill="#0B1B33" opacity=".7">${p}</text><text x="384" y="700" text-anchor="middle" font-family="monospace" font-size="18" fill="#0B1B33" opacity=".55">No AI provider is connected yet</text></svg>`;
   return 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64');
 }
 async function postJson(url, body, headers, ms = 120000) {
@@ -221,16 +221,16 @@ const PROVIDERS = {
 const ready = kind => kind === 'chat' ? !!(env('CHAT_API_KEY') && env('CHAT_MODEL')) : kind === 'video' ? !!(env('FAL_KEY') && env('VIDEO_MODEL')) : !!env('FAL_KEY');
 
 async function generate(w, kind, prompt, history) {
-  if (!COST[kind]) return { status: 400, body: { error: 'unknown kind' } };
+  if (!COST[kind]) return { status: 400, body: { error: 'Unknown type.' } };
   prompt = String(prompt || '').trim().slice(0, 1200);
-  if (!prompt) return { status: 400, body: { error: 'write a prompt first' } };
-  if (BLOCK.test(prompt)) return { status: 400, body: { error: "that prompt isn't allowed" } };
-  if (S.paused) return { status: 503, body: { error: 'the app is paused for a moment' } };
+  if (!prompt) return { status: 400, body: { error: 'Write a prompt first.' } };
+  if (BLOCK.test(prompt)) return { status: 400, body: { error: "That prompt isn't allowed." } };
+  if (S.paused) return { status: 503, body: { error: 'The app is paused for a moment.' } };
   const hour = Date.now() - 3600e3;
-  if (S.spends.filter(s => s.w === w && s.kind === kind && s.at > hour).length >= LIMIT[kind]) return { status: 429, body: { error: `hourly ${kind} limit reached, try again soon` } };
-  if (LIVE && !ready(kind)) return { status: 503, body: { error: `${kind} isn't switched on yet` } };
+  if (S.spends.filter(s => s.w === w && s.kind === kind && s.at > hour).length >= LIMIT[kind]) return { status: 429, body: { error: `Hourly ${kind} limit reached. Try again soon.` } };
+  if (LIVE && !ready(kind)) return { status: 503, body: { error: `${kind[0].toUpperCase() + kind.slice(1)} isn't switched on yet.` } };
   const cost = COST[kind], bal = balance(w);
-  if (bal.credits < cost) return { status: 402, body: { error: `needs ${cost} credits, you have ${bal.credits}` } };
+  if (bal.credits < cost) return { status: 402, body: { error: `This needs ${cost} credits. You have ${bal.credits}.` } };
   const undo = take(w, cost);
   const rec = { id: id(), w, kind, c: cost, at: Date.now(), test: !LIVE, ok: null };
   S.spends.push(rec); store.put('spends', rec);
@@ -243,7 +243,7 @@ async function generate(w, kind, prompt, history) {
   } catch (e) {
     rec.ok = false; undo(); store.put('spends', rec);
     console.warn('[engine] generate', kind, e.message);
-    return { status: 502, body: { error: 'the AI provider failed, your credits were not used' } };
+    return { status: 502, body: { error: 'The AI provider failed. Your credits were not used.' } };
   }
 }
 
@@ -287,9 +287,9 @@ function hostOf(req) { const h = String(req.headers['x-forwarded-host'] || req.h
 
 async function handle(req, res, p, sec = {}) {
   const json = (status, body, headers = {}) => { const b = Buffer.from(JSON.stringify(body)); res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'content-length': b.length, ...sec, ...headers }); res.end(b); };
-  if (!S) return json(503, { error: 'starting up, try again in a moment' });
+  if (!S) return json(503, { error: 'Starting up. Try again in a moment.' });
   const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
-  if (limited(ip)) return json(429, { error: 'slow down' });
+  if (limited(ip)) return json(429, { error: 'Slow down a little.' });
   const host = hostOf(req);
   try {
     if (p === '/api/app/state' && req.method === 'GET') {
@@ -302,12 +302,12 @@ async function handle(req, res, p, sec = {}) {
       });
     }
     if (p === '/api/app/nonce' && req.method === 'POST') {
-      const b = JSON.parse(await readBody(req) || '{}'); if (!ADDR.test(b.wallet || '') || !host) return json(400, { error: 'bad wallet' });
+      const b = JSON.parse(await readBody(req) || '{}'); if (!ADDR.test(b.wallet || '') || !host) return json(400, { error: 'That wallet address isn\'t valid.' });
       return json(200, newNonce(host, b.wallet));
     }
     if (p === '/api/app/login' && req.method === 'POST') {
       const b = JSON.parse(await readBody(req) || '{}');
-      if (!ADDR.test(b.wallet || '') || !/^[0-9a-f]{24}$/.test(b.nonce || '') || !/^[1-9A-HJ-NP-Za-km-z]{60,100}$/.test(b.signature || '')) return json(400, { error: 'bad sign-in' });
+      if (!ADDR.test(b.wallet || '') || !/^[0-9a-f]{24}$/.test(b.nonce || '') || !/^[1-9A-HJ-NP-Za-km-z]{60,100}$/.test(b.signature || '')) return json(400, { error: 'Sign-in failed. Try again.' });
       const sid = login(host, b.wallet, b.nonce, b.signature); if (!sid) return json(401, { error: "that signature didn't check out, try again" });
       const secure = /^(localhost|127\.)/.test(host) ? '' : '; Secure';
       return json(200, { ok: true, wallet: b.wallet, ...balance(b.wallet) }, { 'set-cookie': `cs=${sid}; Path=/; HttpOnly; SameSite=Lax; Max-Age=86400${secure}` });
@@ -317,7 +317,7 @@ async function handle(req, res, p, sec = {}) {
       return json(200, { ok: true }, { 'set-cookie': 'cs=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0' });
     }
     if (p === '/api/app/generate' && req.method === 'POST') {
-      const u = who(req); if (!u) return json(401, { error: 'sign in first' });
+      const u = who(req); if (!u) return json(401, { error: 'Sign in first.' });
       const b = JSON.parse(await readBody(req, 64000) || '{}');
       const r = await generate(u.w, b.kind, b.prompt, b.history); return json(r.status, r.body);
     }

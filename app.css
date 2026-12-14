@@ -55,3 +55,21 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 [hidden]{display:none!important}
 @media (max-width:820px){.hero{grid-template-columns:1fr 1fr}.bal{grid-column:1/-1}.ask{flex-direction:column}.btn-core{justify-content:center}.top{top:8px}}
 @media (max-width:420px){.wallet{display:none}.card{padding:18px;border-radius:24px}}
+
+/* how to use + empty state */
+.howto{margin-bottom:14px}
+.howto .h2{font-family:var(--disp);font-weight:900;font-size:26px;letter-spacing:-.02em;margin-bottom:14px}
+.hsteps{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.hsteps li{display:flex;gap:12px;background:var(--cloud);border-radius:20px;padding:16px}
+.hsteps b{flex:none;width:34px;height:34px;border-radius:50%;background:var(--sky);display:grid;place-items:center;font-family:var(--disp);font-weight:900}
+.hsteps li:last-child b{background:var(--core);color:var(--white)}
+.hsteps strong{display:block;font-weight:600;margin-bottom:4px}
+.hsteps span{font-size:14px;color:var(--ink-2)}
+.empty{border:1.5px dashed var(--line);border-radius:20px;padding:18px;margin-top:8px}
+.empty p{font-size:14px;color:var(--ink-2);margin-bottom:10px}
+.empty strong{color:var(--ink)}
+.ideas{display:flex;flex-wrap:wrap;gap:8px}
+.idea{background:var(--cloud);border-radius:999px;padding:8px 14px;font-size:13px;color:var(--ink)}
+.idea:hover{background:var(--sky-l)}
+.wallets .fine{margin-top:6px}
+@media (max-width:760px){.hsteps{grid-template-columns:1fr}}
