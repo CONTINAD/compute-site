@@ -1,0 +1,9 @@
+{
+  "name": "site",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Static site with launch variables, served on Railway",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}

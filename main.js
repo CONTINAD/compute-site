@@ -21,8 +21,33 @@ function fitWord(el) {
 // toast + stubs (no CA until launch)
 const toast = $('.toast'); let tt;
 const say = m => { toast.textContent = m; toast.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove('on'), 2400); };
-$$('[data-buy]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); say('Not live yet. The buy link drops with the CA.'); }));
-$$('[data-ca]').forEach(b => b.addEventListener('click', () => say('No contract yet. It drops at launch.')));
+// launch config: filled from Railway variables via /config.js; empty means pre-launch
+const CFG = window.SITE_CONFIG || {};
+const CA = typeof CFG.ca === 'string' && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(CFG.ca) ? CFG.ca : '';
+const BUY = typeof CFG.buyUrl === 'string' && /^https:\/\//.test(CFG.buyUrl) ? CFG.buyUrl : '';
+const short = a => a.slice(0, 4) + '…' + a.slice(-4);
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) { /* fall back below */ }
+  try {
+    const x = document.createElement('textarea');
+    x.value = t; x.setAttribute('readonly', ''); x.style.position = 'fixed'; x.style.opacity = '0';
+    document.body.appendChild(x); x.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(x);
+    return ok;
+  } catch (e) { return false; }
+}
+$$('[data-buy]').forEach(a => {
+  if (BUY) { a.href = BUY; a.target = '_blank'; a.rel = 'noopener'; }
+  else a.addEventListener('click', e => { e.preventDefault(); say('Not live yet. The buy link drops with the CA.'); });
+});
+$$('[data-ca]').forEach(b => {
+  if (CA) {
+    const v = b.querySelector('[data-ca-v]'); if (v) v.textContent = short(CA);
+    b.title = CA; b.setAttribute('aria-label', 'Copy contract address ' + CA);
+    b.addEventListener('click', async () => say((await copyText(CA)) ? 'CA copied.' : CA));
+  } else b.addEventListener('click', () => say('No contract yet. It drops at launch.'));
+});
 
 // HERO: split the word into letters, chip drops in, follows the cursor a little
 const word = $('[data-word]');
