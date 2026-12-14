@@ -4,211 +4,171 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Compute: the chart pays for your AI</title>
-<meta name="description" content="Every $COMPUTE trade pays a creator fee. The fees buy image, video and chat credits, and holders use them free, split by bag size.">
+<meta name="description" content="Every $COMPUTE trade pays a creator fee. The fee buys AI credits. Holders make images, video and chat for free, split by bag.">
 <meta property="og:title" content="Compute: the chart pays for your AI">
-<meta property="og:description" content="Creator fees buy AI credits. Holders use them free.">
+<meta property="og:description" content="Trades pay a fee. The fee buys AI. Holders use it free.">
 <meta property="og:image" content="https://continad.github.io/compute-site/assets/og.jpg">
 <meta name="twitter:image" content="https://continad.github.io/compute-site/assets/og.jpg">
 <meta property="og:url" content="https://continad.github.io/compute-site/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0F0F0D">
-<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<meta name="theme-color" content="#5BB6F5">
+<link rel="icon" href="assets/chip/icon.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="assets/hd/out-tokyo.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/chip/hero1.webp">
 <link rel="stylesheet" href="vendor/lenis.css">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
-<div class="progress" aria-hidden="true"></div>
 
 <header class="nav">
-  <a class="brand" href="#top" aria-label="Compute home">
-    <svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" class="mk-track"/><circle cx="20" cy="20" r="15" class="mk-fill" pathLength="100"/><circle cx="20" cy="20" r="4.2" class="mk-dot"/></svg>
-    <span>Compute</span>
-  </a>
-  <nav class="links" aria-label="Sections">
-    <a href="#deal"><i>01</i>Deal</a><a href="#engine"><i>02</i>Engine</a><a href="#bag"><i>03</i>Bag</a><a href="#outputs"><i>04</i>Outputs</a><a href="#rules"><i>05</i>Rules</a>
-  </nav>
+  <a class="brand" href="#top" aria-label="Compute home"><img src="assets/chip/icon.png" alt="" width="28" height="28"><span>compute</span></a>
+  <nav class="links" aria-label="Sections"><a href="#how">how it works</a><a href="#app">the app</a><a href="#bag">your bag</a><a href="#rules">rules</a></nav>
   <div class="nav-r">
-    <span class="preview" title="No coin is live yet. Every number on this page is simulated.">Preview · simulated</span>
-    <a class="btn buy" href="#" data-buy data-magnetic><span class="mg-in">Buy $COMPUTE</span></a>
+    <span class="preview" title="No coin is live yet. Every number on this page is simulated.">preview</span>
+    <a class="pill pill-ink" href="#" data-buy data-magnetic><span class="mg-in">buy $COMPUTE</span></a>
   </div>
 </header>
 
 <main id="top">
 
-<!-- 00 HERO: the whole screen is a generation in progress -->
-<section class="hero" data-dark>
-  <canvas class="hero-cv" data-hero-cv aria-hidden="true"></canvas>
-  <div class="hero-shade" aria-hidden="true"></div>
-  <div class="hero-meta">
-    <div class="hm"><span class="hm-k">Step</span><span class="hm-v"><b data-step>00</b> / 30</span><span class="hm-bar"><i data-stepbar></i></span></div>
-    <div class="hm hm-prompt"><span class="hm-k">Prompt</span><span class="hm-v"><span data-prompt></span><i class="caret"></i></span></div>
-    <div class="hm hm-cost"><span class="hm-k">Cost</span><span class="hm-v"><s>$0.040</s> <b>$0.00</b> paid by fees</span></div>
+<!-- HERO: one object, one word, one line -->
+<section class="hero">
+  <h1 class="word" data-word aria-label="compute">compute</h1>
+  <div class="chip-wrap" data-hero-chip>
+    <img class="chip float" src="assets/chip/hero1.webp" alt="Compute's mascot: a puffy white computer chip with a glowing orange core" width="1100" height="1070">
+    <span class="shadow" aria-hidden="true"></span>
   </div>
-  <h1 class="hero-title" data-fit>
-    <span class="ln">The chart pays</span>
-    <span class="ln">for your AI<em>.</em></span>
-  </h1>
-  <div class="hero-foot">
-    <p>Every $COMPUTE trade pays a creator fee. The fee buys image, video and chat credits. Holders use them free, split by bag.</p>
-    <div class="hero-cta">
-      <a class="btn btn-hot" href="#" data-buy data-magnetic><span class="mg-in">Buy $COMPUTE</span></a>
-      <button class="ca" data-ca type="button"><span class="ca-k">CA</span><span class="ca-v" data-ca-v>drops at launch</span></button>
+  <div class="hero-row">
+    <p class="line">the chart pays<br>for your AI.</p>
+    <div class="cta">
+      <a class="pill pill-white" href="#" data-buy data-magnetic><span class="mg-in">buy $COMPUTE</span></a>
+      <button class="pill pill-ghost ca" data-ca type="button"><span class="ca-k">CA</span><span data-ca-v>drops at launch</span></button>
     </div>
   </div>
 </section>
 
-<!-- 01 THE DEAL -->
-<section class="deal" id="deal">
-  <p class="idx"><i>01</i>The deal</p>
-  <p class="statement" data-words>You already pay for AI. Here, the chart pays instead. Every trade drops a fee, the fee buys compute, and the compute lands in holder wallets. <span class="mu">No card. No subscription. No staking.</span></p>
-  <dl class="strip">
-    <div><dt>0.30%</dt><dd>creator fee on every buy and sell</dd></div>
-    <div><dt>1h</dt><dd>between holder snapshots</dd></div>
-    <div><dt>$0</dt><dd>per image, video second or message, for holders</dd></div>
-    <div><dt>0</dt><dd>lockups, claims or staking</dd></div>
-  </dl>
-</section>
-
-<!-- 02 ENGINE: pinned, horizontal, on the accent field -->
-<section class="engine" id="engine">
-  <div class="hs-track">
-    <article class="panel p-title">
-      <p class="idx"><i>02</i>The engine</p>
-      <h2 class="mega">Fees in.<br><span class="mu">Compute out.</span></h2>
-      <p class="p-note">Scroll. One trade, four stops.</p>
-    </article>
-    <article class="panel p-trades">
-      <header><i>A</i>Trades</header>
-      <ul class="tape" data-tape></ul>
-      <p class="p-cap">Anyone buys or sells. Each one pays 0.30%.</p>
-    </article>
-    <article class="panel p-fees">
-      <header><i>B</i>Creator fees, last 24h</header>
-      <div class="giant" data-fees>$0</div>
-      <div class="spark"><canvas data-spark></canvas></div>
-      <p class="p-cap">On $500K of daily volume. Bars are hours; the last one is filling now.</p>
-    </article>
-    <article class="panel p-pool">
-      <header><i>C</i>Becomes credits</header>
-      <ul class="pool">
-        <li><b data-pool-img>0</b><span>images</span></li>
-        <li><b data-pool-vid>0</b><span>seconds of video</span></li>
-        <li><b data-pool-chat>0</b><span>chat messages</span></li>
-      </ul>
-      <p class="p-cap">Today's fees, bought at API prices. Split 61 / 24 / 15.</p>
-    </article>
-    <article class="panel p-holders">
-      <header><i>D</i>Lands in wallets</header>
-      <ol class="hold" data-holders></ol>
-      <p class="p-cap">Your share is your bag over every eligible holder. Next snapshot in <b data-snap>--:--</b>.</p>
-    </article>
-  </div>
-  <p class="engine-fine"><span class="live-dot"></span>Simulated feed at 40× speed. Reads real volume once the contract is live.</p>
-</section>
-
-<!-- 03 YOUR BAG -->
-<section class="bag" id="bag" data-dark>
-  <div class="bag-head">
-    <p class="idx"><i>03</i>Your bag</p>
-    <h2 class="h2">Drag your bag. <span class="mu">See what it buys.</span></h2>
-  </div>
-  <div class="bag-main">
-    <div class="ctl">
-      <label class="slider">
-        <span class="sl-top"><span class="sl-k">Bag</span><span class="sl-v"><b data-bag-pct>0.25%</b> of supply · <em data-bag-tok>2.5M</em></span></span>
-        <input type="range" min="0" max="1000" value="607" data-bag aria-label="Your bag as a share of supply">
-      </label>
-      <label class="slider">
-        <span class="sl-top"><span class="sl-k">Volume</span><span class="sl-v"><b data-vol-v>$500K</b> traded a day</span></span>
-        <input type="range" min="0" max="1000" value="500" data-vol aria-label="Daily trading volume">
-      </label>
-      <p class="assume">Volume × 0.30% fee × 30 days × your share. Image $0.04, video $0.30/s, chat $0.01. Typical API prices. The fee rate changes with market cap.</p>
+<!-- HOW: three statements, one chip, pinned -->
+<section class="how" id="how">
+  <div class="how-in">
+    <div class="how-copy">
+      <p class="tag"><span data-how-n>1</span> / 3</p>
+      <div class="how-lines">
+        <h2 class="big how-line on">trades<br>pay a fee.</h2>
+        <h2 class="big how-line">the fee<br>buys AI.</h2>
+        <h2 class="big how-line">holders use<br>it free.</h2>
+      </div>
+      <div class="how-subs">
+        <p class="how-sub on">Every buy and every sell on $COMPUTE pays a small creator fee. That fee is the fuel.</p>
+        <p class="how-sub">The fees are spent on image, video and chat credits at normal API prices. Nothing else.</p>
+        <p class="how-sub">Every hour the chip reads who holds. Your share of the credits is your share of the bag.</p>
+      </div>
+      <div class="how-steps">
+        <div class="step-m"><div class="disc-s"><img src="assets/chip/coins1.webp" alt="" loading="lazy"></div><h3>trades pay a fee.</h3><p>Every buy and every sell on $COMPUTE pays a small creator fee. That fee is the fuel.</p></div>
+        <div class="step-m"><div class="disc-s"><img src="assets/chip/photos1.webp" alt="" loading="lazy"></div><h3>the fee buys AI.</h3><p>The fees are spent on image, video and chat credits at normal API prices. Nothing else.</p></div>
+        <div class="step-m"><div class="disc-s"><img src="assets/chip/crowd1.webp" alt="" loading="lazy"></div><h3>holders use it free.</h3><p>Every hour the chip reads who holds. Your share of the credits is your share of the bag.</p></div>
+      </div>
     </div>
-    <div class="budget">
-      <span class="b-k">Your AI budget</span>
-      <div class="b-big"><span data-month>$112</span><small>/mo</small></div>
-      <p class="b-cmp" data-cmp>Covers 5 pro AI plans at $20 a month.</p>
+    <div class="how-stage">
+      <div class="disc" aria-hidden="true"></div>
+      <img class="pose on" src="assets/chip/coins1.webp" alt="The chip catching coins in its core" loading="lazy">
+      <img class="pose" src="assets/chip/photos1.webp" alt="The chip holding up pictures it made" loading="lazy">
+      <img class="pose" src="assets/chip/crowd1.webp" alt="A crowd of small chips, the holders" loading="lazy">
     </div>
   </div>
-  <div class="wall" data-tiles aria-label="Each lit tile is a batch of images your budget buys"></div>
-  <dl class="strip strip-dark">
-    <div><dt data-n-img>2,812</dt><dd>images a month</dd></div>
-    <div><dt data-n-vid>6.2</dt><dd>minutes of video</dd></div>
-    <div><dt data-n-chat>11,250</dt><dd>chat messages</dd></div>
-    <div class="or"><dt>or</dt><dd>any mix of the three</dd></div>
-  </dl>
 </section>
 
-<!-- 04 OUTPUTS -->
-<section class="outputs" id="outputs">
-  <div class="out-head">
-    <p class="idx"><i>04</i>Outputs</p>
-    <h2 class="h2">What it makes. <span class="mu">What you pay.</span></h2>
+<!-- APP: the real product in a phone -->
+<section class="app" id="app">
+  <div class="app-copy">
+    <h2 class="big">sign in with<br>your wallet.<br><span class="soft">make stuff.<br>pay nothing.</span></h2>
+    <ul class="ticks">
+      <li><b>images</b><span>$0.04 elsewhere</span><em>$0</em></li>
+      <li><b>video</b><span>$0.30 a second elsewhere</span><em>$0</em></li>
+      <li><b>chat</b><span>$0.01 a message elsewhere</span><em>$0</em></li>
+    </ul>
+    <p class="fine">You sign a message to prove the wallet is yours. No transaction, no approval, no account.</p>
   </div>
-  <div class="grid">
-    <figure class="g g1"><canvas data-dn="out-hummingbird"></canvas><figcaption><span>glass hummingbird, orange orchid, macro</span><span><s>$0.04</s> $0</span></figcaption></figure>
-    <figure class="g g2"><canvas data-dn="out-portrait"></canvas><figcaption><span>old fisherman in an orange beanie, studio light</span><span><s>$0.04</s> $0</span></figcaption></figure>
-    <figure class="g g3 chat-tile" data-dark>
-      <div class="msg me">Launch tweet for a coffee cart that only opens when it rains.</div>
-      <div class="msg ai">It's raining. We're open.</div>
-      <figcaption><span>chat · 2 messages</span><span><s>$0.02</s> $0</span></figcaption>
-    </figure>
-    <figure class="g g4"><canvas data-dn="out-ramen"></canvas><figcaption><span>tiny ramen shop at night, tilt-shift</span><span><s>$0.04</s> $0</span></figcaption></figure>
-    <figure class="g g5"><canvas data-dn="out-fox"></canvas><figcaption><span>claymation fox astronaut</span><span><s>$0.04</s> $0</span></figcaption></figure>
-    <figure class="g g6"><canvas data-dn="out-lighthouse"></canvas><figcaption><span>brutalist lighthouse in sea fog, 35mm</span><span><s>$0.04</s> $0</span></figcaption></figure>
+  <div class="phone-wrap">
+    <div class="phone">
+      <div class="screen">
+        <div class="ui-top"><span class="ui-time" data-clock>9:41</span><span class="ui-isl"></span><span class="ui-bat"></span></div>
+        <div class="ui-head">
+          <img src="assets/chip/icon.png" alt="" width="26" height="26">
+          <div><b>compute</b><span>7xKq…9fQe · holds 0.25%</span></div>
+        </div>
+        <div class="ui-cred"><div class="ui-cred-t"><span>credits this month</span><b data-cred>2,812</b></div><div class="ui-bar"><i data-credbar></i></div></div>
+        <div class="ui-tabs"><span class="on">image</span><span>video</span><span>chat</span></div>
+        <div class="ui-canvas"><canvas data-phone-cv></canvas><span class="ui-step" data-pstep>step 0/30</span></div>
+        <div class="ui-prompt"><span data-pprompt></span><i class="caret"></i></div>
+        <div class="ui-bill"><s>$0.04</s><b>$0.00</b><span>paid by fees</span></div>
+      </div>
+    </div>
   </div>
 </section>
 
-<!-- zoom-through: one video still grows to the full screen -->
-<section class="zoom">
-  <div class="zh-frame"><canvas data-zoom-cv></canvas>
-    <div class="zh-in"><span class="zh-k">Video · 6s · 1080p</span><p class="zh-line">$1.80 anywhere else.<br><b>$0 if you hold.</b></p></div>
+<!-- BAG: one slider, one number -->
+<section class="bag" id="bag">
+  <h2 class="big center">what's your bag<br>worth in AI?</h2>
+  <div class="calc">
+    <div class="out"><span class="out-n" data-month>$112</span><span class="out-u">a month of AI, free</span></div>
+    <label class="slide">
+      <span class="slide-top"><span>your bag</span><b><span data-bag-pct>0.25%</span> of supply</b></span>
+      <input type="range" min="0" max="1000" value="607" data-bag aria-label="Your bag as a share of supply">
+    </label>
+    <label class="slide">
+      <span class="slide-top"><span>daily volume</span><b data-vol-v>$500K</b></span>
+      <input type="range" min="0" max="1000" value="500" data-vol aria-label="Daily trading volume">
+    </label>
+    <div class="buys">
+      <div><b data-n-img>2,804</b><span>images</span></div>
+      <div><b data-n-vid>6.2</b><span>minutes of video</span></div>
+      <div><b data-n-chat>11,218</b><span>chat messages</span></div>
+    </div>
+    <p class="fine center">volume × 0.30% creator fee × 30 days × your share. Simulated: the coin isn't live yet.</p>
   </div>
-  <p class="zh-out zh-cap">"aerial shot, red car across white salt flats, golden hour"</p>
 </section>
 
-<!-- 05 RULES: sticky stack -->
+<!-- HONEST -->
+<section class="sleep">
+  <img class="sleep-chip" src="assets/chip/sleep1.webp" alt="The chip asleep, its core dark" loading="lazy">
+  <div>
+    <h2 class="big">no volume,<br>no credits.</h2>
+    <p class="lead">Credits come from fees and fees come from trading. If trading stops, the chip sleeps. There's no other money behind it and we won't pretend there is.</p>
+  </div>
+</section>
+
+<!-- RULES -->
 <section class="rules" id="rules">
-  <div class="rules-head">
-    <p class="idx"><i>05</i>The rules</p>
-    <h2 class="h2">Five rules. <span class="mu">Proposed, final at launch.</span></h2>
-  </div>
-  <div class="stack">
-    <article class="card c-stone"><span class="c-i">R1</span><h3>Fees buy credits. Nothing else.</h3><p>Creator fees are claimed on a schedule and spent on AI compute. No treasury, no marketing wallet.</p></article>
-    <article class="card c-ink"><span class="c-i">R2</span><h3>A snapshot every hour.</h3><p>Your share is your bag over all eligible holders. Pools, the bonding curve and the dev wallet are left out.</p></article>
-    <article class="card c-hot"><span class="c-i">R3</span><h3>Sign. Never send.</h3><p>Prove the wallet is yours with a signature. No transaction, no approval, no account.</p></article>
-    <article class="card c-paper"><span class="c-i">R4</span><h3>Unused credits go back.</h3><p>Allowances refill every cycle. What you don't spend returns to the pool, so nothing sits idle.</p></article>
-    <article class="card c-ink"><span class="c-i">R5</span><h3>No volume, no credits.</h3><p>Credits come from fees and fees come from trading. There is no other money behind it, and we won't pretend there is.</p></article>
+  <p class="tag center">the rules · proposed, final at launch</p>
+  <div class="rule-grid">
+    <div class="rule"><b>every hour</b><span>Balances are read on chain. Pools, the curve and the dev wallet don't count.</span></div>
+    <div class="rule"><b>sign, never send</b><span>A signature proves the wallet. No transaction, ever.</span></div>
+    <div class="rule"><b>no staking</b><span>No lockups, no claims. Sell and your share stops at the next snapshot.</span></div>
+    <div class="rule"><b>nothing sits idle</b><span>Unspent credits go back to the pool each cycle.</span></div>
   </div>
 </section>
 
 </main>
 
-<footer class="foot" data-dark>
-  <div class="foot-top">
-    <p class="foot-line">Hold the coin.<br><span class="mu">Use the compute.</span></p>
-    <div class="foot-cta">
-      <a class="btn btn-hot" href="#" data-buy data-magnetic><span class="mg-in">Buy $COMPUTE</span></a>
-      <button class="ca" data-ca type="button"><span class="ca-k">CA</span><span class="ca-v" data-ca-v>drops at launch</span></button>
-    </div>
+<footer class="foot">
+  <img class="foot-chip float" src="assets/chip/hero2.webp" alt="" loading="lazy">
+  <p class="foot-line">hold the coin.<br>use the compute.</p>
+  <div class="cta center">
+    <a class="pill pill-white" href="#" data-buy data-magnetic><span class="mg-in">buy $COMPUTE</span></a>
+    <button class="pill pill-ghost ca" data-ca type="button"><span class="ca-k">CA</span><span data-ca-v>drops at launch</span></button>
   </div>
-  <canvas class="wordmark" data-wordmark aria-label="Compute"></canvas>
   <div class="foot-row">
-    <span class="mono">Next snapshot <b data-snap>--:--</b></span>
-    <nav><a href="#deal">Deal</a><a href="#engine">Engine</a><a href="#bag">Bag</a><a href="#outputs">Outputs</a><a href="#rules">Rules</a></nav>
-    <span class="mono">Preview site. Numbers are simulated. Credits depend on volume and can go to zero. Not financial advice.</span>
+    <span>next snapshot in <b data-snap>--:--</b></span>
+    <span>Preview site. Every number is simulated. Credits depend on volume and can go to zero. Not financial advice.</span>
   </div>
 </footer>
 
 <div class="toast" role="status" aria-live="polite"></div>
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
-<script src="vendor/SplitText.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
-<script type="module" src="main.js?v=9"></script>
+<script type="module" src="main.js?v=10"></script>
 </body>
 </html>
